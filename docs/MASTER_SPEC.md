@@ -831,11 +831,11 @@ Do not delay the CLI, evaluator, metadata reader or viewer while waiting for GPU
 
 The user's primary ambition is a working project with compelling numbers. It is impossible to produce credible numbers without a specified task, ground truth and measurement protocol. This section is designed to answer “what did we actually build, and how well does it work?” rather than impose an extensive comparative research study. The evaluation must be executable independently of the model and UI. A report should be regenerable from frozen prediction files and the corresponding authorized labels.
 
-Use three separate classes of results: (1) functional correctness on deterministic engineering fixtures, (2) automatic model performance on held-out synthetic/non-human-object recordings, and (3) resource feasibility on the chosen hardware. If an official general VOS benchmark is used, present its results as a fourth, separately labeled category. A hand-corrected demonstration is a qualitative result and must not be pooled with automatic results.
+Use three separate classes of results: (1) functional correctness on deterministic engineering fixtures, (2) automatic model performance on held-out synthetic or non-human recordings, and (3) resource feasibility on the chosen hardware. If an official general VOS benchmark is used, present its results as a fourth, separately labeled category. A hand-corrected demonstration is a qualitative result and must not be pooled with automatic results.
 
 ### 19.2 Primary metric: frame-level visible-target retrieval
 
-For the controlled object test, let the ground-truth positive set `G` contain source frame IDs in which the selected object meets the predefined visible-region criterion. Let `R` contain frame IDs classified as visible by the automatic system. Define:
+For the controlled synthetic test, let the ground-truth positive set `G` contain source frame IDs in which the selected object meets the predefined visible-region criterion. Let `R` contain frame IDs classified as visible by the automatic system. Define:
 
 - `TP = |G ∩ R|`: correctly returned frames.
 - `FP = |R \ G|`: returned frames that should not have been returned.
@@ -850,7 +850,9 @@ recall    = TP / (TP + FN)
 F1        = 2 * TP / (2 * TP + FP + FN)
 ```
 
-These numbers concern visibility predictions for a specified synthetic/non-human-object test. They are not biometric identity metrics. A predicted mask for the wrong object in a frame containing the correct object can still yield a presence-level true positive if only the frame-level binary prediction is evaluated. This is a known limitation of presence F1. Spatial metrics and wrong-object error inspection are therefore essential companions. Do not use binary presence F1 alone as evidence that the model selected the correct object.
+These numbers concern a manually prompted synthetic or non-human test. They are not biometric identity metrics.
+
+**A frame is a true positive only if the predicted mask overlaps the selected target with IoU ≥ 0.5.** A predicted mask below that overlap, including one on a different subject, counts as both a false positive and a false negative when the target is visible. Presence alone is never a correct retrieval. Wrong-subject frames are also reported separately. The exact rules are in `docs/evaluation-protocol.md`.
 
 Define how to handle empty denominators before running evaluation. If no positives exist in a clip, recall may be undefined. If no positive predictions exist, precision may be undefined. Report undefined values explicitly rather than silently assigning 100%. Include the counts and the convention used when aggregating clips.
 
@@ -873,13 +875,13 @@ For visible-region masks `M_pred` and `M_gt`, the intersection-over-union (IoU) 
 IoU = area(M_pred ∩ M_gt) / area(M_pred ∪ M_gt)
 ```
 
-Region similarity `J` in VOS uses the Jaccard measure. Boundary `F` evaluates contour correspondence with a specified tolerance. Their mean, often called `J&F`, is commonly reported by VOS benchmarks. Use the official evaluation implementation for the benchmark rather than an ad hoc approximation. A shape overlap measure does not determine biometric identity. The project uses it to check that the predicted region corresponds to the selected non-human object.
+Region similarity `J` in VOS uses the Jaccard measure. Boundary `F` evaluates contour correspondence with a specified tolerance. Their mean, often called `J&F`, is commonly reported by VOS benchmarks. Use the official evaluation implementation for the benchmark rather than an ad hoc approximation. A shape overlap measure does not determine biometric identity. The project uses it to check that the predicted region corresponds to the selected synthetic target.
 
 For custom data, report mean IoU on visible frames with an explicit convention for missing masks and empty frames. Report how many masks were available. Consider a histogram or per-clip summary, because an average can hide failures concentrated in occlusion or scale-change scenarios. Annotated bounding boxes alone cannot produce a genuine segmentation J&F score. Use the appropriate metric for the available labels.
 
 ### 19.5 Retrospective subset reporting
 
-The distinctive temporal requirement should be tested directly. In the synthetic or non-human-object trial, define a reference-frame index `k`. Report ordinary metrics for the entire test and the separate subsets with indices before `k` and after `k`. The reference frame itself should be reported or excluded according to a predefined protocol; it is manually prompted and would otherwise inflate automatic results. The definition is an engineering subdivision of existing metrics, not a new state-of-the-art benchmark.
+The distinctive temporal requirement should be tested directly. In the synthetic or non-human trial, define a reference-frame index `k`. Report ordinary metrics for the entire test and the separate subsets with indices before `k` and after `k`. The reference frame itself should be reported or excluded according to a predefined protocol; it is manually prompted and would otherwise inflate automatic results. The definition is an engineering subdivision of existing metrics, not a new state-of-the-art benchmark.
 
 A useful report contains positive and negative counts, F1 and coverage in each subset. For example, if a synthetic video contains 600 eligible positive frames before a manually selected reference, and 570 are correctly returned, the earlier-subset recall is 95%. If false positives are present, they must also be counted to calculate earlier-subset precision and F1. This is a toy numerical illustration, not a prediction of the project's performance.
 
@@ -897,7 +899,7 @@ Timestamp accuracy has two aspects. The first is whether the reported time for a
 
 If a permitted non-human MOT evaluation is added later, HOTA, IDF1, DetA and AssA are established metrics [P12]. HOTA balances detection and association performance over localization thresholds. IDF1 evaluates consistency of assigned anonymous track identities under a defined association protocol. Use TrackEval [E05] rather than reimplementing complicated benchmark matching unless necessary. The present selected-instance VOS MVP does not require an MOT leaderboard result.
 
-A score of 83.9 IDF1 on DanceTrack is not the same as 83.9% accuracy on the controlled object test. MOTA may penalize missed detections, false positives and switches differently from HOTA. Always report benchmark context. Do not choose whichever metric looks numerically highest as the headline without explaining what it means.
+A score of 83.9 IDF1 on DanceTrack is not the same as 83.9% accuracy on the controlled synthetic test. MOTA may penalize missed detections, false positives and switches differently from HOTA. Always report benchmark context. Do not choose whichever metric looks numerically highest as the headline without explaining what it means.
 
 ### 19.8 Macro and micro aggregation
 
@@ -921,7 +923,9 @@ Each experiment should have a summary similar to the following. All `null` and `
 
 ```yaml
 experiment_id: TBD
-purpose: controlled_object_retroactive_test
+purpose: manually_prompted_retrospective_segmentation_test
+iou_match_threshold: 0.5
+wrong_subject_frames: null
 commit: TBD
 model_family: TBD
 model_checkpoint_sha256: TBD
@@ -961,23 +965,24 @@ Populate these fields from the actual experiment. Do not accept a results file c
 
 No model has been trained or run for this project. No project-specific F1, J&F, IDF1, accuracy, throughput or VRAM number has been established. The literature contains relevant author-reported numbers for several related tasks, but not a direct prediction for the controlled project or the original public-CCTV motivation. The project owner should not be promised a percentage. At most, we can define desirable measurable outcomes and a process to determine whether they are achieved.
 
-### 20.2 Aspirational acceptance targets
+### 20.2 Aspirational targets
 
-The earlier discussion proposed the following targets for controlled recordings. They are preserved as ambitions, not estimates or contractual requirements. Their interpretation must be limited to the specified object-visibility task and predefined evaluation protocol.
+These are ambitions for the manually prompted component, not estimates, results or contractual requirements. This is the only target table in the document.
 
-| Metric | Good target | Stretch target | Notes |
+| Metric | Good | Stretch | Notes |
 |---|---:|---:|---|
-| Frame-level precision | 95% | 99% | Only meaningful with recall and coverage |
-| Frame-level recall | 90% | 97% | Missed visible positive frames count |
-| Frame-level F1 | 92.4% | 98.0% | Derived from the illustrative precision/recall pairs |
-| Source-frame time alignment | Correct within one frame | Exact source PTS mapping | Separate from event localization |
-| Spatial mask quality | Report actual result | Improve over chosen baseline | No unsupported threshold invented |
-| Earlier and later subset quality | Report both | Strong performance in both | Synthetic/non-human-object experiment |
-| End-to-end throughput | Measure on laptop | 30 FPS if feasible | No real-time requirement was stated |
-| Processing coverage | Report full accounting | Every eligible frame accounted for | Not the same as every frame correct |
-| Reproducibility | Repeatable run | Independent reproduction | Same manifest and configuration |
+| Frame precision (IoU ≥ 0.5 match) | 95% | 99% | Only with recall and coverage |
+| Frame recall (IoU ≥ 0.5 match) | 90% | 97% | All eligible visible frames |
+| Frame F1 | 92.4% | 98.0% | Harmonic mean of the rows above |
+| Mean mask IoU | 80% | 90% | Missing masks count as 0 |
+| Source timestamp mapping | Exact on all fixtures | Exact on all fixtures | Pass/fail, engineering property |
+| Appearance start/end error | Measure | Measure | Separate from timestamp mapping; no target before a baseline |
+| Throughput | Measure | 30 FPS if practical | No real-time requirement stated |
+| Coverage | Report | Every eligible frame accounted for | Unknown is not a correct exclusion |
+| Anonymous IDF1 | 85% | 95% | Only if a multi-object evaluation is actually run |
+| Separate verification study | No target | No target | Report actual errors and coverage |
 
-The good and stretch numbers are not universally accepted industry thresholds. Some controlled object footage could produce higher numbers, and difficult unseen scenes could produce substantially lower numbers. There is insufficient evidence to assign a credible expected range before obtaining baseline measurements. A scientifically honest lower score on challenging independent footage is better than a fabricated higher score on an easy curated example.
+No credible expected range exists before baseline measurement. A lower honest score on difficult unseen material is better than a higher one on a curated example.
 
 ### 20.3 How to decide whether quality is sufficient
 
@@ -989,7 +994,7 @@ Avoid endlessly searching for a higher headline metric. The professor asked for 
 
 | Run | Dataset/split | Prompt | Model | Precision | Recall | F1 | Spatial score | FPS | Peak VRAM | Status |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---|
-| Baseline | Controlled validation | Manual object annotation | SAM2.1 candidate | — | — | — | — | — | — | Not run |
+| Baseline | MOTSynth validation | Manual box at one frame | SAM 2.1 Base Plus | — | — | — | — | — | — | Not run |
 | Candidate | Same validation | Same protocol | Only if warranted | — | — | — | — | — | — | Not selected |
 | Final | Frozen controlled test | Fixed protocol | Chosen checkpoint | — | — | — | — | — | — | Not run |
 | Resource stress | Synthetic long clip | Test fixture | Chosen checkpoint | — | — | — | — | — | — | Not run |
