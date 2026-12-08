@@ -19,7 +19,19 @@
 | mot_annotations (boxes) | 0.57 GiB |
 | coco_annotations | 30.33 GiB |
 
-**Single sequences can be extracted** with HTTP range requests (`scripts/remote_zip.py`). Members are named per sequence. `MOTSynth_1` was the only video archive listed.
+**Single sequences can be extracted** with HTTP range requests (`scripts/remote_zip.py`). Members are named per sequence.
+
+### Phase 1 selection (`scripts/select_data.py`)
+
+| Item | Finding |
+|---|---|
+| Sequences listed | 764, of which 544 static camera (272 of those at night) |
+| Fetched | `seqinfo.ini` for all 764; box and mask files for 24 sequences |
+| Rejected | 14, all on `id_link` and `missing_masks` |
+| Transfer | About 222 MB compressed for those members; 414 MB unpacked. No video |
+| Checksums | In `manifests/segmentation-v1.json`: SHA-256 for annotation files; size and ZIP CRC-32 for video, not yet downloaded except 051 |
+
+**Annotation defect:** the rejected sequences contain mask rows with the ID `10000`, repeated for different people in one frame. Rejected sequences stay on disk under `data/`, unused.
 
 ### Sequence 051 (development only)
 
@@ -44,14 +56,14 @@ The COCO file is not needed for the current protocol. The video is smaller than 
 | Video | 1800 samples at a constant 20 fps (MP4 sample table) |
 | Boxes (MOT) | 21,334 rows, frames 1–1800, 61 tracks, IDs 0–62 |
 | Masks (MOTS) | 7,148 rows, frames 1–1800, 61 tracks, IDs 2000–2062, class 2, COCO compressed RLE |
-| ID link | `mots_id % 1000` equals the box ID; every mask has a box |
+| ID link | Mask ID is `2000 + box ID`; every mask has a box |
 | Frame index | Annotation frame `n` is decoded frame `n−1` (the dataset's own frame extractor numbers from 1) |
 | Mask coverage | No two masks share a pixel in 823 sampled pairs: consistent with visible pixels only |
 | Boxes without masks | 14,186; **all** have visibility 0. No box with visibility above 0 lacks a mask |
 
 So boxes include fully hidden people, and masks are the right ground truth for visible presence.
 
-**Not yet done:** visual overlay of masks on decoded frames (needs PyAV, Phase 2), and checks on any second sequence.
+**Not yet done:** visual overlay of masks on decoded frames (needs PyAV, Phase 2).
 
 ## Other sources
 
