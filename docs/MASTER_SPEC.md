@@ -1907,18 +1907,18 @@ This is a plan, not a trained model or application. The deadline, any training r
 
 ## 36. Verified Kaggle environment and operating contract
 
-### 36.1 Decision and evidence status — 8 December 2026
+### 36.1 Decision and evidence status, 8 December 2026
 
-Kaggle is now the **first verified free external compute fallback**, not the primary development machine. The owner reports that the official Kaggle CLI is installed and configured. The owner supplied a screenshot of an audit report stating that the audit downloaded the existing notebook, read its code and last execution log, and found a completed environment-only run. The audit stated that it would edit its local copy and ask before pushing because a normal push executes the notebook. Preserve that approval requirement. No project-specific model, dataset, inference benchmark or training job has run yet. Do not confuse CUDA matrix multiplication success with compatibility or quality of a particular model.
+Kaggle is the **primary compute for model runs**. The official CLI (2.2.5) is signed in and was used to read the notebook, its metadata and last run log. A normal push executes the notebook, so every push needs approval. No project model has run. A successful matrix multiplication says nothing about a particular model's compatibility or quality.
 
 | Item | Observed/reported value | Evidence and caveat |
 |---|---|---|
 | Notebook owner/slug | `shreyassingh26/notebook5f9072987f` | Visible in owner's notebook screenshots |
-| Existing notebook | https://www.kaggle.com/code/shreyassingh26/notebook5f9072987f | Private; access requires authorized account |
-| Official CLI | Configured, download and log inspection reported successful | Owner and the audit screenshot; actual CLI version not supplied |
-| Notebook state | Environment checks only; completed last saved run | the audit screenshot; exact saved version number not supplied |
-| Visibility / internet | Private; GPU and internet enabled | the audit screenshot; recheck metadata before any remote mutation |
-| Attached inputs | None | the audit screenshot and notebook editor |
+| Existing notebook | https://www.kaggle.com/code/shreyassingh26/notebook5f9072987f | Private; original preserved in `kaggle/original_snapshot/` |
+| Official CLI | 2.2.5, signed in | Verified by command |
+| Notebook state | Environment checks only; last run complete | Verified by command |
+| Visibility / internet | Private; GPU and internet enabled | Pulled metadata; recheck before any push |
+| Attached inputs | None | Pulled metadata |
 | Accelerator | Two NVIDIA Tesla T4 GPUs | `nvidia-smi` showed both GPUs; 15,360 MiB (15 GiB) visible per device |
 | GPU memory | 30 GiB aggregate, 15 GiB per GPU | Not a pooled 30 GiB single device |
 | NVIDIA driver | 580.178.04 | Owner's `nvidia-smi` screenshot |
@@ -1926,7 +1926,7 @@ Kaggle is now the **first verified free external compute fallback**, not the pri
 | CPU | 4 logical CPUs reported by `psutil.cpu_count()` | CPU model and actual processing throughput unmeasured |
 | RAM | 31.35 GiB total, 29.45 GiB available | Observed via psutil; values may vary per session |
 | Working filesystem | 19.52 GiB total, 19.50 GiB free | Observed via `shutil.disk_usage('/kaggle/working')`; not permanent storage |
-| GPU quota | 30 hours/week | Owner checked account; recheck remaining allowance and reset date before runs |
+| GPU quota | 29.90 of 30.00 hours left; refresh 2026-12-12 00:00 UTC | `kaggle quota`; recheck before runs |
 | Cost | ₹0 within free entitlement | No paid service authorized; quotas and access can change |
 | Python | 3.13.16 | Owner's environment cell |
 | PyTorch | 2.11.0+cu130 | Owner's environment cell |
@@ -1939,50 +1939,43 @@ Kaggle is now the **first verified free external compute fallback**, not the pri
 | GPU 0 smoke test | 4096 × 4096 matrix multiplication, 0.1363 s | Successful; first-use overhead included |
 | GPU 1 smoke test | 4096 × 4096 matrix multiplication, 0.0506 s | Successful; not a controlled performance comparison |
 
-Thirty weekly quota hours correspond to approximately 130 hours per average month if the entitlement remains unchanged. This is a planning figure, not a monthly credit or guaranteed availability. The two GPUs do not imply twice the quota or a single pooled memory address space. Verify actual accounting in the account quota interface. Python 3.13 and CUDA 13 may not be compatible with every dependency or compiled extension; validate the selected package before installing or changing anything. Do not reinstall the verified packages simply to match an old tutorial. Do not infer that both T4s are faster than the laptop RTX 4050; only a fair workload-specific profile can establish that. The notebook itself has not been independently accessed by the author of this handover; the evidence is the owner's outputs and a reported inspection.
+Thirty weekly quota hours correspond to approximately 130 hours per average month if the entitlement remains unchanged. This is a planning figure, not a monthly credit or guaranteed availability. The two GPUs do not imply twice the quota or a single pooled memory address space. Verify actual accounting in the account quota interface. Python 3.13 and CUDA 13 may not be compatible with every dependency or compiled extension; validate the selected package before installing or changing anything. Do not reinstall the verified packages simply to match an old tutorial. Do not infer that both T4s are faster than the laptop RTX 4050; only a fair workload-specific profile can establish that. Smoke-test timings in the table come from the owner's interactive run; the saved batch log shows 0.1117 s and 0.0428 s.
 
 ### 36.2 Which interface to use
 
 - **Official Kaggle CLI is the primary operational interface for this project.** It is already configured; do not reinstall it, request new credentials or require MCP setup as a prerequisite. The local developer can invoke it in the existing terminal subject to the approvals below.
 - Kaggle API/SDK or KaggleHub is optional if a concrete programmatic dataset or model access requirement emerges. Inspect existing dependencies/caches and obtain approval before installing anything new. Do not introduce multiple clients just because they exist.
-- MCP is optional, not currently verified or configured for this project. If the owner later requests it, check the official documentation, permissions and actual client tool list independently. The CLI remains sufficient for versioned batch notebooks and artifact transfer; don't block implementation on adding another connector.
+- An MCP connector is present but was not signed in when tried; it is optional. If the owner later requests it, check the official documentation, permissions and actual client tool list independently. The CLI remains sufficient for versioned batch notebooks and artifact transfer; don't block implementation on adding another connector.
 - Browser UI is the fallback for account quota, notebook permissions, interactive-session control and cancellation when the installed CLI does not expose the required operation. Do not delete a notebook to cancel an execution.
 - The implementer's ordinary local terminal and a Kaggle notebook session are different environments. A terminal command only runs remotely if it explicitly uses the appropriate Kaggle interface to launch a remote workload. Do not present CLI access as a persistent interactive GPU shell or as a production inference endpoint.
 
-### 36.3 Local-first resource hierarchy and decision rule
+### 36.3 Resource roles
 
-1. Local laptop for coding, source control, dependency inspection, CPU tests, permitted data preparation, small baseline tests, evaluation scripts, application and long-term storage. Local free SSD capacity and actual local software are still unverified.
-2. Kaggle for an approved synthetic/non-human-object experiment that needs more per-device memory or demonstrably benefits from external computation. First profile the smallest local representative experiment. If the preferred configuration cannot fit locally or would materially miss the agreed deadline, use Kaggle rather than weakening results solely to fit local hardware. A small approved Kaggle compatibility/profile job may be justified to compare feasibility before a large commitment.
-3. Investigate other free resources (Colab, university compute) if Kaggle has insufficient quota, memory, compatible software, storage, session duration or availability. No other provider has been verified on the owner's account yet.
-4. Paid compute only after a documented need and explicit owner approval of provider, price, limits and data-handling terms. Current approved paid budget is zero.
-
-Do not upload real participant footage, faces, biometric data, identity-linked artifacts or public CCTV to Kaggle. Cloud workloads in this specification use permitted synthetic/non-human-object data only. Private visibility does not override data-transfer or licensing restrictions. Keep the independent consent-based verification study local and separate. These boundaries apply to all interfaces, not only the browser.
+The order of preference is in Section 18.1 and machine roles in Section 17. Do not upload real participant footage, faces, biometric data, identity-linked artifacts or public CCTV to Kaggle. Private visibility does not override data-transfer or license restrictions. The verification study stays local and separate.
 
 ### 36.4 Phase-by-phase use of Kaggle
 
-The following table supplements Section 31 and does not change phase order or exit gates. Cloud is not a mandatory task in every phase. Before a phase that might use Kaggle, discuss the unresolved workload-specific research, data licensing, exact model/configuration, local evidence, expected duration and approval. Do not automatically launch any job on reaching a new phase.
+Each push or run needs approval of the workload, inputs, timeout and quota. GPU hours below are adjustable planning limits, not runtime estimates.
 
-| Phase | Default environment | Kaggle role / decision gate |
+| Phase | Where | Planning limit |
 |---|---|---|
-| 0 — Environment inventory | Local plus existing Kaggle evidence | Cloud smoke tests already completed; save evidence and check CLI version/remaining quota without launching another GPU run. Local inventory and recovery test remain open. |
-| 1 — Data, ground truth and scope | Local | No GPU needed by default. Inspect allowed synthetic/non-human dataset manifests and storage; attach only an approved input when an external experiment needs it. |
-| 2 — Media ingestion and evaluator | Local CPU | No GPU session needed; use deterministic fixtures and timestamp/evaluator unit tests. |
-| 3 — General-object segmentation baseline | Local GPU initially | First likely substantive Kaggle use: approved compatibility/profile or baseline run only if the preferred permitted configuration cannot fit locally or time/quality evidence warrants it. No new model selection purely because a cloud GPU exists. |
-| 4 — Integrated controlled retrieval | Local for development | Optional approved cloud run on synthetic/non-human objects if the complete permitted experiment exceeds local resources; local integration and output verification remain required. |
-| 5 — Validation and profiling | Local plus optional Kaggle | Compare like-for-like on permitted data when a resource decision requires it; document runtime, peak memory, correctness and transfer overhead. |
-| 6 — Optional independent verification | Local only | No biometric inputs or outputs transferred to Kaggle; no integration with video trajectories. |
-| 7 — Conditional improvements/training | Local if feasible; Kaggle if justified | Potential largest compute user. Only if Phase 5 establishes a genuine permitted-task validation deficit or agreed training requirement, with approved split, bounded job and recoverable artifacts. Skip if not justified. |
-| 8 — Frozen held-out evaluation | Local or approved Kaggle | Use whichever can complete the frozen synthetic/non-human workload reproducibly. Lock version/config/split before run; no tuning on final test. |
-| 9 — Application integration | Local | No Kaggle production hosting; consume downloaded, verified artifacts. |
-| 10 — Delivery | Local | Archive actual logs, code revision, resource ledger and checksums; stop sessions and verify outputs. |
-
-**When will we actually use Kaggle?** We have already used it for Phase 0 environment validation. The next potential GPU job is Phase 3, subject to the local baseline/compatibility evidence and owner approval. Phases 5, 7 and 8 may require larger compute, but nothing currently establishes that training or a particular cloud duration is necessary. The deadline is unconfirmed; do not invent a date or commit to completing experiments in a fixed number of hours.
+| 0 Environment and data access | Laptop; existing Kaggle evidence | No GPU |
+| 1 Data protocol and splits | Laptop | No GPU |
+| 2 Media and evaluator | Laptop CPU | No GPU |
+| 3 SAM 2.1 Base Plus test | Kaggle | 0.5 h |
+| 4 Retrospective workflow | Developed locally, run on Kaggle | Within Phase 3 and 5 limits |
+| 5 Validation and profiling | Kaggle | 4 h |
+| 6 Optional verification study | Local only | No Kaggle |
+| 7 Conditional improvements | Kaggle if justified | Agreed separately |
+| 8 Frozen test | Kaggle | 4 h |
+| 9–10 Application and delivery | Laptop | No GPU |
+| Reserve | | 6 h |
 
 ### 36.5 Safe CLI workflow and explicit approval boundary
 
 Treat the already downloaded notebook copy as the starting point. Preserve its original environment-check code and logs in a read-only local snapshot (do not make the private contents public); use a separate working copy or Git revision for permitted project edits. The owner has identified this existing notebook; do not create duplicate notebooks, datasets or models by default. If isolation requires a new notebook, propose it and obtain approval first. The repository should remain the source of truth for reusable code, tests and experiment configurations. Check `kernel-metadata.json` and referenced code path before any push; a notebook push does not automatically bundle arbitrary local repository files. Decide how the approved code and input assets will be supplied without secrets or hidden state.
 
-The commands below are CLI operating examples, not commands already executed by the handover author. Check local `--help` because installed CLI version is unknown. Read-only checks are appropriate when needed; do not repeat downloads if the existing local copy is current and intact.
+The commands below are operating examples. The installed CLI is 2.2.5. Read-only checks are appropriate when needed; do not repeat downloads if the existing local copy is current and intact.
 
 ```powershell
 kaggle --version
@@ -2034,9 +2027,9 @@ Use `/kaggle/input` for approved attached read-only assets and `/kaggle/working`
 
 Two T4 devices can be used by separately approved independent workloads if the program explicitly supports it; one process or model does not automatically benefit from both. Do not introduce distributed training merely to utilize hardware. Compare wall-clock performance, per-device peak memory and output correctness on the same permitted task before making resource claims. Record the actual device and precision of every model run. Driver version, PyTorch CUDA support and package presence are necessary environment facts, not proof of model compatibility or scientific accuracy.
 
-### 36.8 Remaining decisions and first action for the developer
+### 36.8 Before the first project run
 
-Do not start project code in the remote notebook immediately. First read the full updated master specification, inspect the already downloaded local notebook and metadata without overwriting them, verify the installed CLI version and current quota, inventory the laptop as required by Phase 0, and summarize what is already verified versus what remains open. Confirm that no GPU session is idle/running unnecessarily. Phase 0 remains incomplete until local environment, actual free local disk, scope, permitted first fixture, and remaining phase-specific questions are addressed. Do not install more tools merely to satisfy an architecture diagram. Discuss the unresolved decisions at the start of the relevant phase, as required by Section 29. Only after local tests and an explicit owner-approved resource decision may the implementer push the approved synthetic/non-human notebook workload. Report failures and proposed next steps rather than silently re-running or changing scope.
+Confirm quota, metadata and that no session is left running. Test output persistence with a small harmless artifact. Never edit `kaggle/original_snapshot/`; work from a copy.
 
 ### 36.9 Source registry for Kaggle supplement
 
@@ -2051,7 +2044,7 @@ Account-specific values above are observations supplied by the owner on 8 Decemb
 - GPU usage guidance: https://www.kaggle.com/page/GPU-tips-and-tricks
 - Account settings/actual entitlement: https://www.kaggle.com/settings
 
-No MCP connection, actual project GPU benchmark, checkpoint recovery, local environment inventory or independent notebook-access verification was performed by the author of this supplement. Those remain explicit open items, with MCP optional and not required for project delivery.
+No project GPU benchmark or checkpoint-recovery test has been performed.
 
 
 ---
