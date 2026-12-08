@@ -72,6 +72,7 @@ A mask on the wrong subject can therefore never be a correct retrieval.
 - **Seed:** `20261208`.
 - **Candidates:** every sequence whose `seqinfo.ini` has `isMoving=0`, except `051`.
 - **Order:** candidates sorted by SHA-256 of `"<seed>:<sequence>"`.
+- **Picks:** each pick is the earliest unused candidate in the order that meets its condition. If none meets a night or weather condition, that slot takes the earliest unused passing candidate, and this is recorded.
 - **Splits, filled in this order, no reuse:**
   - Development: `051` plus the first passing candidate.
   - Validation (4), then test (4): the first passing night sequence (`isNight=1`); then the first passing sequence with a different `weather` value; then the next two passing sequences.
