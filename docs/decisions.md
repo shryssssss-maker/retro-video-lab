@@ -16,5 +16,6 @@
 | # | Choice | Reason |
 |---|---|---|
 | S1 | Project folder `Documents\retro-video-lab`, branch `phase-0-setup` | Permanent location |
-| S2 | Evaluation protocol 0.1: box prompt, middle-third reference frame, 100-pixel minimum area, up to 3 targets per clip | Must be fixed before any validation run |
+| S2 | Evaluation protocol 0.2: box prompt, reference frame near the middle of the target's visible span, 100-pixel minimum area, up to 3 targets per clip | Fixed before any validation run. 0.1 left 1 eligible track of 61 on clip 051 |
 | S3 | Sequence 051 is development only | Opened during setup |
+| S4 | Public GitHub repository, small commits pushed as work proceeds (owner's request) | Datasets, weights, credentials and the untouched V2.4 file stay out |
