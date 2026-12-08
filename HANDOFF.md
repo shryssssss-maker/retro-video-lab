@@ -75,7 +75,7 @@ The portrait query, automatic face recognition and identity-to-body association 
 - Phase 2 added the `retro/` package (decoding, timestamps, prediction format, scoring), `scripts/evaluate.py`, `scripts/verify_development.py` and `scripts/overlay.py`. None of it depends on a model or recognition method.
 - **Overlay check:** passed. Stills are in `artifacts/overlay/` (local only).
 - Owner's direction: keep building shared infrastructure and the synthetic-character prototype; CR-01 to CR-03 stay marked unresolved.
-- Next: the Phase 4 plan is in `docs/phase-ledger.md`, **awaiting the owner's approval**. Every Kaggle push or GPU run needs approval.
+- **Current priority (owner, 9 December):** improve model performance. Phase 4 is paused. The plan is `docs/experiment-plan.md`, **awaiting approval**; no GPU job before it. Benchmark frozen in `manifests/general-vos-v1.json`.
 - The owner asked about, and has not approved, a basic portrait-search prototype.
 - Never send a file edit and a `kaggle kernels push` at the same time: push only after the edit is confirmed.
 

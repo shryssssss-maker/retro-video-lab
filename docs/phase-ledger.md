@@ -8,7 +8,8 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 | 1 Data protocol and splits | `passed` (8 December 2026) | `evaluation-protocol.md` 1.0, `manifests/segmentation-v1.json`, `data-provenance.md` |
 | 2 Media and evaluator | `passed` (9 December 2026) | `phase-2-results.md`, `evaluation-protocol.md` 1.1 |
 | 3 SAM 2.1 Base Plus test | `awaiting_approval`: run and scored, stills need the owner's eyes | `phase-3-results.md` |
-| 4 Retrospective workflow and demonstration | `awaiting_approval` | Plan below |
+| 4 Retrospective workflow and demonstration | `blocked`: paused by the owner on 9 December | Plan below |
+| Model improvement round | `awaiting_approval` | `experiment-plan.md` |
 | 5–10 | `not_started` | |
 
 ## Blockers
