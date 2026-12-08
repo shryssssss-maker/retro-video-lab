@@ -39,6 +39,8 @@ The eligibility rule favours subjects that are large enough to mark and present 
 
 `ignore` frames and frame `k` are excluded from all scores. Their counts are reported. The remaining frames are the **scored frames**.
 
+**Known limit of the ground truth:** a subject entering or leaving at the picture border can be visible for frames that have no mask, so those frames count as `absent` (`phase-2-results.md`, finding 1). No rule compensates for this.
+
 ## Scoring a frame
 
 `IoU = |P ∩ G| / |P ∪ G|` between the predicted mask `P` and the **target's** mask `G`, in pixels. With no predicted mask it is 0. Threshold `T` = 0.5. "IoU ≥ T" is tested in integers (`2·|P ∩ G| ≥ |P ∪ G|`; at 0.75, `4·|P ∩ G| ≥ 3·|P ∪ G|`), so a value exactly on the threshold counts.
@@ -87,7 +89,7 @@ Correct runs and reported runs are each paired with the true runs separately:
 - The weight of a pair is the number of TP frames inside both runs. A pair of weight 0 is never made, so a run that is only on the wrong subject pairs with nothing.
 - Pairs are taken in order of weight, highest first (ties: earlier true start, then earlier predicted start). Each run is used once.
 - **Start error** is predicted first frame minus true first frame; **end error** is predicted last frame minus true last frame. Negative means earlier. Seconds come from the frames' timestamps.
-- Report the number of pairs, unpaired true runs and unpaired predicted runs, and the mean and median absolute start and end errors (`null` with no pairs).
+- Report the number of pairs, unpaired true runs and unpaired predicted runs, and the mean and median absolute start and end errors (`null` with no pairs). Over several units, the counts are added and the errors pooled.
 
 No target is set before a baseline exists.
 
@@ -162,4 +164,4 @@ Record measured wall time, peak GPU memory allocated and reserved, peak process 
 
 ## Required before any validation run
 
-- **Overlay check (Phase 2 exit condition):** draw masks on decoded frames of the development sequences and confirm alignment by eye. No validation sequence is run until it passes. If it fails, the protocol gets a new version.
+- **Overlay check (Phase 2 exit condition):** draw masks on decoded frames of the development sequences and confirm alignment by eye. No validation sequence is run until it passes. If it fails, the protocol gets a new version. **Status:** stills generated, awaiting the owner's confirmation.
