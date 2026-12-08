@@ -1,0 +1,113 @@
+# Handoff: read this first
+
+Written 8 December 2026, at the end of Phase 0. It lets a new working session continue without earlier context.
+
+## 1. Where things stand
+
+- **Phase 0 is done. Phase 1 is planned but not yet approved.**
+- No model has been run, trained or evaluated. There are no results.
+- Nothing has been installed. No project GPU job has been launched. No notebook has been pushed to Kaggle.
+
+## 2. The most important fact
+
+The assignment is **video-based person search with retrospective tracking**: given a portrait, recognise that person in a recording, link the identity to the body track, and report earlier and later appearances.
+
+The portrait query, automatic face recognition and identity-to-body association are **compulsory and unmet** (`docs/requirements.md`). What is being built is a manually prompted segmentation and tracking component. Never describe it as completed person search. The professor has **not** been asked whether a partial deliverable is acceptable.
+
+## 3. Read in this order
+
+| File | What it is |
+|---|---|
+| `HANDOFF.md` | This file |
+| `docs/phase-ledger.md` | Status, blockers, Phase 1 plan |
+| `docs/requirements.md` | Met and unmet requirements, permitted claims |
+| `docs/evaluation-protocol.md` | Scoring, prompt and split rules (0.2) |
+| `docs/MASTER_SPEC.md` | Current specification (V2.5) |
+| `docs/data-provenance.md` | MOTSynth access, sizes, checksums, annotation checks |
+| `docs/environment.md` | Laptop and Kaggle observations |
+| `docs/decisions.md`, `docs/research-log.md`, `docs/spec-changelog.md` | Decisions, sources, spec changes |
+| `MASTER_RESEARCH_AND_IMPLEMENTATION_SPEC_V2_4.md` | The original specification as received. **Local only, ignored by Git.** Reference; where it differs, V2.5 applies |
+
+## 4. Owner's instructions and approval conditions
+
+- Work phase by phase. Before each phase give the objective, approach, open decisions and blockers, resources and acceptance criteria, then **wait for approval**.
+- Ask before significant downloads, installations, environment changes, external data transfers, Kaggle pushes or GPU runs.
+- Manual target selection is acceptable only to test segmentation. It does not replace the original requirement.
+- A prediction of the wrong subject must never count as correct. Fix the evaluation protocol before validation.
+- Use existing MOTSynth data. No full download, no Blender, no generated replacement data.
+- Kaggle-first. No new local CUDA environment, no large local weights.
+- SAM 2.1 Base Plus is the provisional baseline, subject to compatibility and resource testing.
+- Verify memory use by measurement. GPU hour budgets are adjustable limits, not estimates.
+- No JEPA, LLM, custom training or extra architectures without a demonstrated need and discussion.
+- Push work to the public repository step by step in very small commits.
+
+## 5. What was done in Phase 0
+
+1. Read the whole V2.4 specification and audited it; checked key claims against primary sources.
+2. Created this project folder, with branch `phase-0-setup`.
+3. Preserved the Kaggle notebook `shreyassingh26/notebook5f9072987f` in `kaggle/original_snapshot/` with its last run log. Never edit that folder.
+4. Rechecked the laptop (read-only) and Kaggle quota.
+5. Proved that single MOTSynth sequences can be fetched from the large archives, and downloaded sequence 051 into `data/` (local, ignored).
+6. Confirmed on 051 that box IDs, mask IDs and frame numbers agree.
+7. Wrote the evaluation protocol and project records.
+8. Consolidated the specification into V2.5 to remove contradictions.
+9. Created the public repository `github.com/shryssssss-maker/retro-video-lab` and pushed in small commits.
+
+## 6. Main findings
+
+- SAM 2.1 takes prompts only on frames of the video. It cannot search from a separate reference image.
+- Its standard video loader holds every frame in memory. Calculated (not measured) at about 21 GiB for one 1800-frame clip: offload to CPU, chunk or stream.
+- MOTSynth: CC BY-NC-SA 3.0, 90-second clips, no face portraits mentioned. 90 seconds says nothing about hour-long video.
+- MOTSynth boxes include fully hidden people; use the masks as ground truth. Every box without a mask on 051 has visibility 0.
+- Annotation frame `n` is decoded frame `n−1`.
+- The first reference-frame rule accepted 1 of 61 tracks on 051; the current rule accepts 20.
+
+## 7. Next: Phase 1
+
+The plan is in `docs/phase-ledger.md`. In short: freeze 2 development, 4 validation and 4 test static-camera sequences and their targets with a recorded seed, with checksums. Annotations only; no video, installs or GPU.
+
+Notes for doing it:
+
+- Target selection from protocol 0.2 is **not yet implemented as a script in the repository**; the count of 20 came from a throwaway check. Write it as part of Phase 1.
+- `scripts/check_motsynth.py` expects `video/<id>.mp4`, `mot/gt.txt` and `mots/gt.txt`. It needs a change to check annotations without the video.
+- Only `MOTSynth_1.zip` has been listed. List `_2` and `_3` to learn where other sequences are.
+- The dataset server is slow; run long fetches in the background.
+
+## 8. Commands
+
+Quota and notebook status (read-only):
+
+```
+kaggle quota
+```
+
+```
+kaggle kernels status shreyassingh26/notebook5f9072987f
+```
+
+If they say "Authentication required" while `kaggle auth login` says you are already logged in, run `kaggle auth login --force`.
+
+List or fetch one file from a dataset archive:
+
+```
+python -I scripts/remote_zip.py list https://motchallenge.net/data/MOTSynth_mot_annotations.zip 051
+```
+
+```
+python -I scripts/remote_zip.py get https://motchallenge.net/data/MOTSynth_mot_annotations.zip mot_annotations/051/gt/gt.txt data/motsynth/051/mot
+```
+
+## 9. Repository rules
+
+- The repository is **public**. Keep out datasets, weights, credentials, local machine paths and the original V2.4 file.
+- A normal `kaggle kernels push` runs the notebook. Every push needs approval.
+- Last recorded quota: 29.90 of 30 GPU hours, refreshing 12 December 2026 00:00 UTC.
+
+## 10. Not verified
+
+- SAM 2 on Kaggle's Python 3.13 and PyTorch 2.11; precision on T4; real memory and speed.
+- PyAV on Kaggle.
+- Visual alignment of masks with decoded frames.
+- Any sequence other than 051.
+- Rockstar's GTA V terms for MOTSynth; current status of NIST FIVE and FRTE.
+- V2.5 wording was partly normalised by search-and-replace and has not been proofread end to end; fix awkward or stale sentences when found.
