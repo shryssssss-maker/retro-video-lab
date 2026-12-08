@@ -442,19 +442,19 @@ The following records are binding for the initial controlled prototype unless th
 
 A dataset is appropriate only when its task, annotations, permitted use and domain match the planned experiment. A dataset containing many videos is not automatically useful; it may lack instance masks, time information or reliable visibility labels. Conversely, a small controlled dataset with exact ground truth can be more appropriate for a retrospective demonstration than millions of unrelated images. A publicly accessible dataset is not automatically authorized for biometric identification or redistribution. The project must respect source licenses and participant rights.
 
-Use a staged dataset plan rather than downloading every dataset mentioned in the literature. Use suitable existing, permitted benchmark clips and annotations first. Tiny CPU-only software test fixtures are allowed; creating a new research dataset or recording new footage is not part of the current plan (Section 38). Only after identifying a real need for training should the student download larger datasets.
+Use a staged dataset plan rather than downloading every dataset mentioned in the literature. MOTSynth is the primary dataset; use its clips and annotations. Tiny CPU-only software test fixtures are allowed; creating a new research dataset or recording new footage is not part of the current plan (Section 38). Only after identifying a real need for training should the student download larger datasets.
 
 ### 10.2 Dataset inventory
 
 | Dataset | What it contains | Project role | Access | Caveat |
 |---|---|---|---|---|
-| Kubric / MOVi [D01] | Generated multi-object clips with segmentation, depth and motion-related labels | Synthetic non-human-object fixtures and optional training | https://github.com/google-research/kubric | Standard MOVi clips are short; do not call them hour-long benchmark footage |
+| Kubric / MOVi [D01] | Generated multi-object clips with segmentation, depth and motion-related labels | Synthetic synthetic-target fixtures and optional training | https://github.com/google-research/kubric | Standard MOVi clips are short; do not call them hour-long benchmark footage |
 | Custom synthetic scenes | Objects or generated characters, known instance IDs and visibility | Historical alternative; not selected | No new rendering or dataset generation | Tiny software test fixtures only |
 | Custom recorded props | Independently recorded physical objects | Historical alternative; deferred | No new recordings by default | Requires separate approval |
 | LVOS / LVOS v2 [D02] | Long-video object segmentation benchmark | Standardized general-object benchmark, if eligible and licensed | https://lingyihongfd.github.io/lvos.github.io/dataset.html | Follow official prompt and split protocol; restrict to permitted object experiments |
 | DAVIS [D03] | Video segmentation benchmark | Small established VOS experiments | https://davischallenge.org/ | Shorter clips; not a direct retrospective retrieval test |
 | SA-V [D04] | 51K diverse videos and 643K masklets (official dataset description) | Optional general-object segmentation data | https://ai.meta.com/datasets/segment-anything-video/ | Large download; check data and model licenses separately |
-| MOTSynth [D05] | Synthetic urban pedestrian tracking scenes | Primary existing synthetic-pedestrian candidate for permitted anonymous segmentation and tracking | https://aimagelab-legacy.ing.unimore.it/imagelab/page.asp?IdPage=42 | Verify asset/data terms, available annotations and subset size; separate reference portraits unverified |
+| MOTSynth [D05] | 764 synthetic pedestrian sequences, 1800 frames each at 20 fps, 1920×1080, with track IDs and instance masks | **Primary dataset** | https://motchallenge.net/data/MOTSynth-MOT-CVPR22/ | CC BY-NC-SA 3.0 (non-commercial); no Rockstar/GTA V statement found; no reference portraits mentioned; extract single sequences, never the whole set |
 | DanceTrack [D06] | Multi-object tracking with similar appearance and varied movement | Context for published MOT results | https://dancetrack.github.io/ | Anonymous tracking benchmark, not a biometric dataset |
 | PersonPath22 [D07] | 236 video sequences, mostly static cameras, anonymous tracking labels | Research context only, unless a separately approved anonymous MOT experiment is needed | https://amazon-science.github.io/tracking-dataset/personpath22.html | Respect participant consent and restrictions; do not use for biometric recognition |
 | Long-RVOS [D08] | Long-term referring video object segmentation benchmark | Further general-object research lead | https://isee-laboratory.github.io/Long-RVOS/ | Different prompting task; benchmark results cannot be transferred directly |
@@ -463,79 +463,70 @@ No external portrait gallery or biometric identity dataset is required by the co
 
 ### 10.3 Dataset manifest
 
-Create a versioned manifest containing each authorized clip's ID, file hash, duration, dimensions, codec, source category, license or permission record, annotation revision, split, and allowed use. Store permission documentation separately from the experiment artifacts. The manifest should identify whether a clip is synthetic or recorded; keep actual names out of anonymous run outputs. The manifest must not contain a gallery of people's biometric information.
-
-Example for a synthetic object clip:
+Keep a versioned manifest with each clip's ID, file hash, duration, dimensions, codec, source, license, annotation revision, split and allowed use. Keep names and any biometric information out of it.
 
 ```yaml
 schema_version: 1
-clip_id: toy_room_001
-source_type: synthetic_nonhuman
-video_path: fixtures/toy_room_001.mp4
+clip_id: motsynth_051
+source_type: synthetic_pedestrian
+source_url: https://motchallenge.net/data/MOTSynth_1.zip
+member: MOTSynth_1/051.mp4
 sha256: COMPUTE_FROM_ACTUAL_FILE
-annotation_path: fixtures/toy_room_001.labels.json
-annotation_version: 1
-split: test
-asset_license_record: permissions/synthetic_assets.md
-allowed_processing: controlled_object_segmentation
-retention_class: research_fixture
-prompt_type: operator_selected_object_mask
+annotation_members:
+  - mot_annotations/051/gt/gt.txt
+  - mots_annotations/051/gt/gt.txt
+split: development
+license: CC BY-NC-SA 3.0
+allowed_processing: manually_prompted_segmentation_and_tracking
+prompt_type: operator_box_simulated_from_ground_truth_at_one_frame
 ```
 
-The `COMPUTE_FROM_ACTUAL_FILE` placeholder is intentionally not a hash. The implementer must compute it before registering the clip. A file path in this specification is an example of the proposed repository layout, not a claim that the file already exists.
+`COMPUTE_FROM_ACTUAL_FILE` is a placeholder, not a hash.
 
 ### 10.4 Data acquisition order
 
-Select a small suitable subset from the existing dataset inventory after checking permissions and availability. Use existing annotations for independent evaluation. Do not record new videos or generate a new research dataset. Tiny CPU-only unit-test fixtures remain appropriate for testing timestamp and metric arithmetic. Acquire benchmark data only when the reader and evaluator are operational. If training is required, choose only the relevant subset and record the download size and preparation cost before acquiring it. Dataset availability, URLs and usage terms must be checked at download time.
+Extract individual sequences from the published archives; the server supports partial requests. Never download the whole dataset. Do not record new footage or generate replacement data. Tiny CPU-only unit-test fixtures remain appropriate for timestamp and metric arithmetic. Check sizes, terms and free space at download time. Details and measured sizes are in `docs/data-provenance.md`.
 
-Keep training and test data isolated. Do not use benchmark test annotations, if hidden, to tune parameters. Do not use test sequences in a demonstration during development and later present them as independent tests. It is fine to have one explicitly labeled demo clip, but it must be separate from the frozen quantitative test split.
+Keep development, validation and test sequences disjoint. A sequence inspected during development never becomes a final test sequence.
 
-## 11. Custom experiment and ground truth
+## 11. Evaluation clips and ground truth
 
-### 11.1 Why the custom test is necessary
+### 11.1 Why a project-specific protocol is needed
 
-Standard VOS benchmarks typically prescribe a particular prompt and scoring scheme. The professor's temporal requirement, as adapted to the controlled task, specifically involves a reference observation in the middle of the video and a report including earlier frames. A separate custom evaluation is necessary to measure that behavior. It should not be represented as a standardized leaderboard result. Use standard benchmark evaluation only for the corresponding benchmark task.
+Published VOS protocols prompt from the first frame. The assignment's temporal behaviour needs a reference observation in the middle of a clip and a report covering earlier frames. Results from this protocol are project-specific, not leaderboard results. The binding definition is `docs/evaluation-protocol.md`.
 
-### 11.2 Test suite design
+### 11.2 Case coverage without new recordings
 
-The core subject of difficult experiments should be a non-human object or synthetic avatar. The test suite should span the following cases. Complexity categories are predefined test labels, not model quality claims.
+| Case | Source | Note |
+|---|---|---|
+| T01 Stable, clearly visible target | MOTSynth | |
+| T02 Reference selected mid-clip | MOTSynth | Earlier and later subsets scored separately |
+| T03 Partial occlusion | MOTSynth | Depends on mask semantics, to be confirmed on files |
+| T04 Full occlusion | MOTSynth | No claim of direct observation |
+| T05 Target leaves the frame | MOTSynth | |
+| T06 Similar-looking distractors | MOTSynth | Wrong-subject frames counted |
+| T07 Scale and lighting changes | MOTSynth | |
+| T08 Variable frame rate | CPU software fixture | Timestamp correctness only |
+| T09 Decode failure | CPU software fixture | |
+| T10 Long duration | Not covered | Clips are 90 s. Repeating a clip tests resources only; hour-long behaviour is untested |
+| T11 Target absent for part of a clip | MOTSynth | |
+| T12 Cancellation and rerun | CPU software fixture | |
 
-| Case | Setup | Expected property | Ground truth |
-|---|---|---|---|
-| T01 | Stationary toy on a plain surface | Stable visible predictions | Exact synthetic mask or manual label |
-| T02 | Toy rotates, reference selected mid-clip | Earlier and later visible observations are evaluated | Dense instance masks |
-| T03 | Object partly hidden behind a box | Predicted visible region excludes occluder | Visible-region masks |
-| T04 | Object fully hidden | No claim of direct visual observation in hidden frames | Simulator visibility labels or scripted interval |
-| T05 | Object leaves frame | Report does not assert visible target outside image | Presence/absence label |
-| T06 | Multiple similar manufactured objects | Incorrect selections count as errors | Distinct synthetic instance IDs |
-| T07 | Object viewed at different scales and lighting | Test generalization beyond demo setup | Independent recording |
-| T08 | Variable frame-rate encoded clip | Source timestamps remain correct | Independent PTS reference |
-| T09 | Clip with intentional decode failure | Missing frames and errors are explicitly reported | Fixture manifest |
-| T10 | Long repeated or procedurally generated video | No uncontrolled memory growth or silent frame loss | Known frame count and event log |
-| T11 | Target absent from part of test clip | Absence is not treated as a tracking success by itself | Negative frame labels |
-| T12 | Cancellation and rerun | Partial job never masquerades as complete | Job state and output manifest |
+### 11.3 Ground truth
 
-Start with manageable durations, then extend the resource stress tests. Long clips generated by looping simple scenes are valid for resource testing only; they are not independent evidence of long-horizon visual generalization. A difficult one-minute sequence can be more informative than an hour of the same three seconds repeated.
-
-### 11.3 Ground-truth creation
-
-For synthetic clips, use simulator-provided instance masks and visibility metadata when available. Confirm that the renderer's object index matches the selected reference object. For physical props, annotate relevant frames with visible-region masks or boxes according to the metric. A tool such as CVAT [E04] can help with annotation. Use human review to catch annotation mistakes; automated interpolation can assist annotation, but its output is not automatically correct ground truth. An independent reviewer should check a sample of labels before the test is frozen.
-
-Presence labels must answer a predefined question, such as “is any part of the target object visibly present in this source frame?” Do not silently switch to “would the object be there behind the obstruction?” Define the minimum visible-area rule before evaluating. The absence of a visible region is not a license to infer hidden physical state. For real-participant examples, keep annotations anonymous, use short continuous authorized sequences, and limit the demonstration to the agreed purpose.
+Use MOTSynth annotations as independent ground truth. Only the single prompt at the reference frame may reach inference code. Before scoring, confirm on real files that frame numbering and track IDs agree between video, boxes and masks, and what the masks cover. Presence means visible pixels of the target under the protocol's area rule; nothing is inferred about hidden state.
 
 ### 11.4 Split policy
 
-Split by recording, scene, and object asset family, not by randomly shuffling frames. Adjacent frames are highly correlated. A random frame split can yield excellent scores through leakage while revealing little about generalization. If the student fine-tunes, maintain training, validation and untouched test manifests. In small datasets, use recording-level separation and report how many independent clips are present. Keep generated variants of the same scene or asset in the same partition when they could otherwise leak visual information.
+Split by sequence, never by frame. Freeze the final test before model selection. If the test is used to choose parameters it is no longer a test, and a new one is needed.
 
-Choose the development subset first and freeze the final test before model selection. Validation data may be used to decide whether a configuration is acceptable. If the test is inspected to select parameters, it is no longer an untouched test. Create a new independent split before reporting final generalization.
+### 11.5 Annotation checks
 
-### 11.5 Annotation quality control
+Record video and annotation hashes. Inspect visibility transitions and ambiguous frames by eye on development clips. Report ignored frames and why. Never edit source frames after annotation checks.
 
-For every clip, confirm video hash and frame mapping; review beginning and end, abrupt changes, visibility transitions, and ambiguous frames. Record annotation origin and whether masks are exact synthetic labels or human estimates. Distinguish ignored frames from negative frames. Ignored frames must have an explicit rationale; the number excluded must be reported. Keep source frames immutable after annotations are created. If a video is transcoded for playback, maintain the mapping to the source instead of silently reusing indices.
+### 11.6 Scale
 
-### 11.6 Proposed scale and scheduling
-
-The exact number of independent clips depends on time and annotation budget. A practical first target is a small development collection with at least one fixture per required case, plus an independent held-out collection of multiple recordings. This is an engineering planning suggestion, not a statistical claim that a specific sample size guarantees accuracy. Report the number of clips, frames, positive frames, negative frames and excluded frames. For a professor demonstration, quality of labels and diversity of cases are more important than claiming a huge training dataset without evidence.
+Start with about ten sequences in total. Report numbers of sequences, targets, frames, positives, negatives and exclusions. Frames within a clip are correlated, so the number of independent examples is the number of sequences and targets.
 
 ## 12. System architecture
 
