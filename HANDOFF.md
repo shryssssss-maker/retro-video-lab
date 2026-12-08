@@ -74,7 +74,7 @@ The portrait query, automatic face recognition and identity-to-body association 
 - Phase 2 added the `retro/` package (decoding, timestamps, prediction format, scoring), `scripts/evaluate.py`, `scripts/verify_development.py` and `scripts/overlay.py`. None of it depends on a model or recognition method.
 - **Overlay check:** passed. Stills are in `artifacts/overlay/` (local only).
 - Owner's direction: keep building shared infrastructure and the synthetic-character prototype; CR-01 to CR-03 stay marked unresolved.
-- Next: present Phase 2 results, then propose Phase 3 (SAM 2.1 Base Plus on Kaggle, development sequences) and wait for approval.
+- Next: the Phase 3 plan is in `docs/phase-ledger.md`, **awaiting the owner's approval**. Do not push to Kaggle or use GPU time before it.
 
 ## 8. Commands
 
