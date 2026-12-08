@@ -5,7 +5,7 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 | Phase | Status | Evidence |
 |---|---|---|
 | 0 Environment, data access, scope | `passed` (8 December 2026) | `environment.md`, `data-provenance.md`, `requirements.md`, `evaluation-protocol.md` 0.2 |
-| 1 Data protocol and splits | `awaiting_approval` | |
+| 1 Data protocol and splits | `passed` (8 December 2026) | `evaluation-protocol.md` 1.0, `manifests/segmentation-v1.json`, `data-provenance.md` |
 | 2 Media and evaluator | `not_started` | |
 | 3 SAM 2.1 Base Plus test | `not_started` | |
 | 4–10 | `not_started` | |
@@ -23,21 +23,21 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 - SAM 2 on Python 3.13 and PyTorch 2.11, and precision on T4: untested.
 - Memory and speed: unmeasured.
 - PyAV on Kaggle: not checked.
-- Only one sequence has been inspected.
+- Masks have not been compared with decoded frames by eye.
+- Selected sequences lean toward less crowded scenes (see `evaluation-protocol.md`).
 
-## Phase 1 plan (needs approval)
+## Phase 1 result
 
-**Objective:** fix which sequences and targets are used before any model runs.
+| Split | Sequences | Targets |
+|---|---|---:|
+| Development | 051, 144 | 6 |
+| Validation | 398, 518, 267, 728 | 12 |
+| Test | 733, 151, 497, 077 | 12 |
 
-**Approach**
-1. Read `seqinfo.ini` for all sequences (a few MB of partial requests) and list the static-camera ones.
-2. With a recorded seed, choose 2 development (051 plus 1), 4 validation and 4 test sequences from the static ones, varying day/night and weather.
-3. Fetch box and mask files for those sequences only; run `check_motsynth.py` on each.
-4. Select up to 3 eligible targets per sequence with the same seed and write a manifest with checksums.
+- All 10 pass the annotation checks. 14 other candidates were rejected.
+- Two runs gave a byte-identical manifest; 051 again gives 20 eligible tracks of 61.
+- Annotation transfer was about 222 MB compressed (414 MB unpacked), against an estimate of about 70 MB. No video, install or GPU run.
 
-Test-sequence annotations are read only to select targets and verify files.
+## Phase 2 (not yet proposed for approval)
 
-**Downloads:** about 40 MB of annotations on the laptop (estimate). Video stays remote until a Kaggle run needs it.
-**GPU:** none. **Installs:** none.
-
-**Done when:** a manifest lists every sequence, split, target, reference frame and checksum; each sequence passes the annotation checks; protocol is version 1.0.
+Media decoding with exact timestamps, the evaluator, and the overlay check that gates validation.
