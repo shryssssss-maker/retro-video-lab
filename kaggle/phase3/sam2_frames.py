@@ -9,8 +9,6 @@ check_loader.py compares the two. torch is imported only when a frame is asked.
 import numpy as np
 from PIL import Image
 
-from retro import media
-
 IMG_MEAN = (0.485, 0.456, 0.406)
 IMG_STD = (0.229, 0.224, 0.225)
 
@@ -69,6 +67,8 @@ class FrameStore:
     @classmethod
     def from_video(cls, path, size, count):
         """Decode the first `count` frames of a video, keeping their timestamps."""
+        from retro import media  # needs PyAV; JPEG-folder users do not
+
         store = cls(count, size)
         for time, frame in media.frames(path):
             if time.frame_index >= count:

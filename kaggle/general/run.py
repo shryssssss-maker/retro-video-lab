@@ -254,6 +254,19 @@ class Session:
         self.summary["seconds"]["official_script"] = round(time.time() - started, 1)
         return code
 
+    def outcome(self, task):
+        """How many objects an arm finished, and its first error, for the log."""
+        path = self.out / "stats" / f"{task}.json"
+        if not path.exists():
+            return {}
+        rows = json.loads(path.read_text())["objects"]
+        errors = [r["error"] for r in rows if r["error"]]
+        return {
+            "complete_objects": sum(r["complete"] for r in rows),
+            "failed_objects": len(errors),
+            "first_error": errors[0].strip().splitlines()[-1] if errors else None,
+        }
+
     def lane(self, gpu, tasks):
         for task in tasks:
             if time.time() > self.deadline - 120:
@@ -269,6 +282,7 @@ class Session:
             except Exception:
                 result = {"error": traceback.format_exc()}
             result["seconds"] = round(time.time() - started, 1)
+            result.update(self.outcome(task))
             self.summary["tasks"][task] = result
             self.log(f"{task} ended: {result}")
             self.save()

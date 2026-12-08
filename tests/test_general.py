@@ -134,6 +134,17 @@ def test_worker_stops_after_three_failures(tmp_path, monkeypatch):
     assert len(stats["not_run"]) == 1
 
 
+def test_the_frame_store_works_without_pyav(tmp_path, monkeypatch):
+    """Kaggle sessions of this harness do not install PyAV."""
+    data, _ = make_data(tmp_path, monkeypatch)
+    for name in list(sys.modules):
+        if name in ("sam2_frames", "retro.media") or name.split(".")[0] == "av":
+            monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setitem(sys.modules, "av", None)  # importing it now fails
+    store = worker.Video(data / "frames" / "v1").store(32)
+    assert len(store) == 5
+
+
 def test_worker_does_not_start_after_the_deadline(tmp_path, monkeypatch):
     data, _ = make_data(tmp_path, monkeypatch)
     stats = worker.run(job(tmp_path, data, deadline=0), Follows())
