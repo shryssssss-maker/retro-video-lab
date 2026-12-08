@@ -8,8 +8,8 @@ __pycache__/
 *.pth
 *.mp4
 *.zip
-# Local-only copy of the earlier specification
-docs/archive/
+# Local-only original specification, as received
+MASTER_RESEARCH_AND_IMPLEMENTATION_SPEC_V2_4.md
 # Credentials
 kaggle.json
 credentials.json
