@@ -1,6 +1,6 @@
 # Evaluation protocol (segmentation component)
 
-**Version:** 0.2, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
+**Version:** 0.3, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
 
 ## What this measures
 
@@ -9,11 +9,11 @@ A **manually prompted** video segmentation component: an operator marks one subj
 ## Unit, prompt and target selection
 
 - **Unit:** one (clip, target track) pair.
-- **Reference frame `k`:** among frames where the target's ground-truth mask is at least `A_ref` = 1024 pixels and the target is visible in at least 40 frames on each side, the frame closest to the median of the target's visible frames.
+- **Reference frame `k`:** let `V` be the target's `visible` frames in order. Candidates are the frames in `V` with at least 40 frames of `V` before and 40 after, and a mask of at least `A_ref` = 1024 pixels. `k` is the candidate closest to `V[len(V) // 2]` (the later middle frame when `len(V)` is even). At equal distance the earlier frame wins.
 - **Frame indices** are 0-based decoded frames (annotation frame minus 1).
 - **Prompt:** the tight box around the target's ground-truth mask at frame `k`. This simulates an operator drawing a box. Only frame `k` of the ground truth may reach inference code.
 - **Eligible targets:** a valid `k` exists. On sequence 051, 20 of 61 tracks qualify. Version 0.1 required `k` in the middle third of the clip and left only 1 eligible track.
-- **Selection:** up to 3 eligible targets per clip, drawn with a recorded random seed. Never chosen after looking at model output.
+- **Selection:** the first 3 eligible tracks when sorted by SHA-256 of `"<seed>:<sequence>:<box track id>"`. Never chosen after looking at model output.
 
 The eligibility rule favours subjects that are large enough to mark and present for some time. Results say nothing about subjects outside it.
 
@@ -66,6 +66,29 @@ A mask on the wrong subject can therefore never be a correct retrieval.
 - Sequence `051` has been opened during setup, so it belongs to development only.
 - MOT17 is real footage and is not used.
 - Final test sequences are not run until the configuration is frozen.
+
+## Sequence selection (fixed before listing the dataset)
+
+- **Seed:** `20261208`.
+- **Candidates:** every sequence whose `seqinfo.ini` has `isMoving=0`, except `051`.
+- **Order:** candidates sorted by SHA-256 of `"<seed>:<sequence>"`.
+- **Splits, filled in this order, no reuse:**
+  - Development: `051` plus the first passing candidate.
+  - Validation (4), then test (4): the first passing night sequence (`isNight=1`); then the first passing sequence with a different `weather` value; then the next two passing sequences.
+- A candidate **passes** if it meets every rule below and has at least one eligible target. A rejected candidate is recorded with its reason and the next one is taken.
+
+## Annotation pass/fail rules (fixed before fetching other sequences)
+
+| Rule | Fails when |
+|---|---|
+| Format | `seqinfo.ini` is not 1800 frames, 20 fps, 1920×1080 |
+| Frame range | Any box or mask frame is outside 1–1800 |
+| Mask size | Any run-length mask does not cover exactly 1920×1080 pixels |
+| ID link | Any mask has no box with the same frame and `mask id % 1000` |
+| Visible only | Any two masks in one frame share a pixel (all frames) |
+| Missing masks | More than 0.1% of boxes with visibility > 0 have no mask |
+
+The 0.1% allowance was set after seeing only sequence 051, which had none missing.
 
 ## Resources
 
