@@ -1,2 +1,3 @@
 # Keep the preserved notebook and its log byte-for-byte.
 kaggle/** -text
+manifests/** -text
