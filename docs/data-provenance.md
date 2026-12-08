@@ -63,7 +63,7 @@ The COCO file is not needed for the current protocol. The video is smaller than 
 
 So boxes include fully hidden people, and masks are the right ground truth for visible presence.
 
-**Phase 2:** sequence 144 video was downloaded (198,139,372 bytes). Decoding, mask and overlay checks on 051 and 144, including a gap in the annotations at the picture border, are in `phase-2-results.md`. The owner's visual confirmation of the overlay is pending.
+**Phase 2:** sequence 144 video was downloaded (198,139,372 bytes). Decoding, mask and overlay checks on 051 and 144, including a gap in the annotations at the picture border, are in `phase-2-results.md`. The owner confirmed the overlay stills on 9 December 2026.
 
 ## Other sources
 

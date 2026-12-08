@@ -6,7 +6,7 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 |---|---|---|
 | 0 Environment, data access, scope | `passed` (8 December 2026) | `environment.md`, `data-provenance.md`, `requirements.md`, `evaluation-protocol.md` 0.2 |
 | 1 Data protocol and splits | `passed` (8 December 2026) | `evaluation-protocol.md` 1.0, `manifests/segmentation-v1.json`, `data-provenance.md` |
-| 2 Media and evaluator | `awaiting_approval`: built and tested, overlay check needs the owner's eyes | `phase-2-results.md`, `evaluation-protocol.md` 1.1 |
+| 2 Media and evaluator | `passed` (9 December 2026) | `phase-2-results.md`, `evaluation-protocol.md` 1.1 |
 | 3 SAM 2.1 Base Plus test | `not_started` | |
 | 4–10 | `not_started` | |
 
@@ -17,7 +17,6 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 | CR-01 to CR-03 unmet; professor not asked whether a partial deliverable is acceptable | Any claim of completing the assignment |
 | Deadline unknown | Scheduling |
 | Training requirement unknown | Phase 7 |
-| Overlay stills not yet confirmed by the owner | Any validation run |
 
 ## Open technical risks
 
