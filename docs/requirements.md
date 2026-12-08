@@ -14,6 +14,14 @@
 
 Manual target selection is accepted **only** to test the segmentation component. It does not satisfy CR-01 to CR-03, and no result from it is person-search accuracy.
 
+## Owner's direction (8 December 2026)
+
+- CR-01 to CR-03 remain compulsory. Manual selection is not a substitute, and the assignment may not be claimed complete without them.
+- For now, build the shared infrastructure and the supported synthetic-character prototype.
+- Keep CR-01 to CR-03 marked unresolved; do not remove them or describe them as implemented.
+
+Phase 2 added decoding, timestamps, a prediction format and an evaluator. None of it recognises anyone, so CR-01 to CR-03 are unchanged. The prediction format records how the target was chosen, and only `manual_prompt` is accepted.
+
 ## What a demonstration may claim
 
 - "Given a subject marked by hand in one frame, the system follows that subject backward and forward and reports masks and timestamps, with these measured errors."
