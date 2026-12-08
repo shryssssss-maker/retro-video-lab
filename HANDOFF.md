@@ -1,13 +1,13 @@
 # Handoff: read this first
 
-Written 8 December 2026, updated at the end of Phase 1. It lets a new working session continue without earlier context.
+Written 8 December 2026, updated at the end of Phase 2. It lets a new working session continue without earlier context.
 
 ## 1. Where things stand
 
-- **Phases 0 and 1 are done. The Phase 2 plan is in `docs/phase-ledger.md`, awaiting approval.**
-- Work is on branch `phase-1-splits`, pushed. `phase-0-setup` is still the default branch.
+- **Phases 0 and 1 are done. Phase 2 is built and tested; the owner has not yet confirmed the overlay stills.** Phase 3 has not been proposed.
+- Work is on branch `phase-2-media`, pushed. `phase-0-setup` is still the default branch.
 - No model has been run, trained or evaluated. There are no results.
-- Nothing has been installed. No project GPU job has been launched. No notebook has been pushed to Kaggle.
+- The only install is the CPU-only project `.venv` (`requirements-dev.txt`). No project GPU job has been launched. No notebook has been pushed to Kaggle.
 
 ## 2. The most important fact
 
@@ -23,7 +23,8 @@ The portrait query, automatic face recognition and identity-to-body association 
 | `docs/phase-ledger.md` | Status, blockers, Phase 1 result |
 | `manifests/segmentation-v1.json` | Frozen sequences, splits, targets and checksums |
 | `docs/requirements.md` | Met and unmet requirements, permitted claims |
-| `docs/evaluation-protocol.md` | Scoring, prompt, split and annotation rules (1.0) |
+| `docs/evaluation-protocol.md` | Scoring, prompt, split and annotation rules (1.1) |
+| `docs/phase-2-results.md` | Test results, development checks, findings, downloads, deviations |
 | `docs/MASTER_SPEC.md` | Current specification (V2.5) |
 | `docs/data-provenance.md` | MOTSynth access, sizes, checksums, annotation checks |
 | `docs/environment.md` | Laptop and Kaggle observations |
@@ -68,11 +69,28 @@ The portrait query, automatic face recognition and identity-to-body association 
 
 - Splits: development 051, 144; validation 398, 518, 267, 728; test 733, 151, 497, 077; up to 3 targets each (30 targets). Do not change them by hand: `scripts/select_data.py` regenerates the manifest.
 - 14 candidate sequences were rejected for a mask ID defect (`10000` shared between people). The splits lean toward less crowded scenes.
-- Only 051 video is local. The other videos are in the three `MOTSynth_N.zip` archives named in the manifest.
-- Next is Phase 2: decoding with exact timestamps, the evaluator, and the **overlay check, which must pass before any validation run**. Its plan is in the ledger; wait for approval. No install or download for it is approved yet.
+- Only the development videos (051, 144) are local. The others are in the three `MOTSynth_N.zip` archives named in the manifest.
 - The dataset server is slow; run long fetches in the background.
+- Phase 2 added the `retro/` package (decoding, timestamps, prediction format, scoring), `scripts/evaluate.py`, `scripts/verify_development.py` and `scripts/overlay.py`. None of it depends on a model or recognition method.
+- **Overlay check:** stills are in `artifacts/overlay/`. It must be confirmed by the owner before any validation run.
+- Owner's direction: keep building shared infrastructure and the synthetic-character prototype; CR-01 to CR-03 stay marked unresolved.
+- Next: present Phase 2 results, then propose Phase 3 (SAM 2.1 Base Plus on Kaggle, development sequences) and wait for approval.
 
 ## 8. Commands
+
+Tests and development checks:
+
+```
+.\.venv\Scripts\python.exe -m pytest -q tests
+```
+
+```
+.\.venv\Scripts\python.exe scripts/verify_development.py
+```
+
+```
+.\.venv\Scripts\python.exe scripts/overlay.py
+```
 
 Quota and notebook status (read-only):
 
@@ -106,7 +124,7 @@ python -I scripts/remote_zip.py get https://motchallenge.net/data/MOTSynth_mot_a
 
 - SAM 2 on Kaggle's Python 3.13 and PyTorch 2.11; precision on T4; real memory and speed.
 - PyAV on Kaggle.
-- Visual alignment of masks with decoded frames.
-- Video content of any sequence except 051 (annotations of the 10 selected sequences are checked).
+- The owner's visual confirmation of mask alignment.
+- Video of any sequence except 051 and 144 (annotations of the 10 selected sequences are checked).
 - Rockstar's GTA V terms for MOTSynth; current status of NIST FIVE and FRTE.
 - V2.5 wording was partly normalised by search-and-replace and has not been proofread end to end; fix awkward or stale sentences when found.

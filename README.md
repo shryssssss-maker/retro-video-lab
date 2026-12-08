@@ -6,7 +6,7 @@ Retrospective video segmentation and tracking: mark one subject in one frame, th
 
 ## Status
 
-Phase 1 (data splits) is done: sequences and targets are frozen in `manifests/segmentation-v1.json`. No model has been run, trained or evaluated, so there are no results.
+Phase 1 (data splits) is done: sequences and targets are frozen in `manifests/segmentation-v1.json`. Phase 2 (decoding, timestamps, scoring) is built and tested, with a visual alignment check still to be confirmed. No model has been run, trained or evaluated, so there are no results.
 
 ## Plan
 
@@ -30,7 +30,19 @@ Phase 1 (data splits) is done: sequences and targets are frozen in `manifests/se
 | `scripts/check_motsynth.py` | Annotation pass/fail checks for one sequence |
 | `scripts/select_data.py` | Rebuild the split manifest (fetches annotations only) |
 | `manifests/` | Frozen sequences, targets and checksums (MOTSynth, CC BY-NC-SA 3.0) |
+| `retro/` | Decoding, timestamps, masks, prediction format and scoring |
+| `scripts/evaluate.py` | Score prediction files against the manifest |
+| `scripts/verify_development.py`, `scripts/overlay.py` | Checks and stills on development sequences |
+| `tests/` | CPU tests, also run by GitHub Actions |
 | `kaggle/original_snapshot/` | Untouched copy of the environment-check notebook |
+
+## Run the tests
+
+```
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q tests
+```
 
 ## Fetch one MOTSynth file
 
