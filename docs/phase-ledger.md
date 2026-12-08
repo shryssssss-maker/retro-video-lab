@@ -6,7 +6,7 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 |---|---|---|
 | 0 Environment, data access, scope | `passed` (8 December 2026) | `environment.md`, `data-provenance.md`, `requirements.md`, `evaluation-protocol.md` 0.2 |
 | 1 Data protocol and splits | `passed` (8 December 2026) | `evaluation-protocol.md` 1.0, `manifests/segmentation-v1.json`, `data-provenance.md` |
-| 2 Media and evaluator | `awaiting_approval` | Plan below |
+| 2 Media and evaluator | `awaiting_approval`: built and tested, overlay check needs the owner's eyes | `phase-2-results.md`, `evaluation-protocol.md` 1.1 |
 | 3 SAM 2.1 Base Plus test | `not_started` | |
 | 4–10 | `not_started` | |
 
@@ -17,13 +17,14 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 | CR-01 to CR-03 unmet; professor not asked whether a partial deliverable is acceptable | Any claim of completing the assignment |
 | Deadline unknown | Scheduling |
 | Training requirement unknown | Phase 7 |
+| Overlay stills not yet confirmed by the owner | Any validation run |
 
 ## Open technical risks
 
 - SAM 2 on Python 3.13 and PyTorch 2.11, and precision on T4: untested.
 - Memory and speed: unmeasured.
-- PyAV on Kaggle: not checked.
-- Masks have not been compared with decoded frames by eye.
+- PyAV on Kaggle: not checked (it passes the tests on Linux with Python 3.13 in CI).
+- Ground truth can miss a subject at the picture border; several prompt frames show a mostly hidden subject (`phase-2-results.md`).
 - Selected sequences lean toward less crowded scenes (see `evaluation-protocol.md`).
 
 ## Phase 1 result
@@ -38,7 +39,7 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 - Two runs gave a byte-identical manifest; 051 again gives 20 eligible tracks of 61.
 - Annotation transfer was about 222 MB compressed (414 MB unpacked), against an estimate of about 70 MB. No video, install or GPU run.
 
-## Phase 2 plan (needs approval)
+## Phase 2 plan (approved 8 December 2026; outcome and deviations in `phase-2-results.md`)
 
 **Objective:** before any model runs, show that frames, timestamps, masks and scores are correct.
 

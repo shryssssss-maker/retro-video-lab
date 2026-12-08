@@ -22,3 +22,8 @@
 | S5 | Protocol 1.0, with the overlay check as a Phase 2 exit condition before any validation run (approved with Phase 1) | Selection needs no decoded video; the check still precedes any result that depends on it |
 | S6 | ID-link rule tightened to `mask ID = 2000 + box ID`, no repeats, and selection restarted (not separately approved) | The first wording let shared `10000` IDs pass as box 0 |
 | S7 | Sequences with that defect are rejected, not repaired | No reliable way to assign those masks; leaves a bias toward less crowded scenes |
+| S8 | Protocol 1.1: exact formulas, prediction file format, appearance runs (approved with Phase 2) | Fixed before any model exists |
+| S9 | Second run measure, "reported runs", beside the approved "correct runs" (not separately approved) | Correct runs alone cannot show an early or false appearance |
+| S10 | Own sample-table reader for the independent timestamp check; no `ffprobe` or MP4 library | Libraries tried did not give per-frame times (`phase-2-results.md`) |
+| S11 | MP4 with one unrotated video stream only; other input rejected (approved with Phase 2) | Nothing is converted silently |
+| S12 | Border annotation gap documented, scoring unchanged (open to the owner's change before validation) | Changing a scoring rule needs the owner's decision |
