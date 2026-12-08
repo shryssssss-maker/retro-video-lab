@@ -1,6 +1,6 @@
 {
   "part": "development",
   "sets": ["davis", "lvos"],
-  "lanes": [["dam4sam", "samurai"], ["sam2long"]],
-  "limit": 5400
+  "lanes": [["samurai"], ["sam2long"]],
+  "limit": 4800
 }
