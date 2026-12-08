@@ -1,0 +1,20 @@
+# Decision log (all 8 December 2026, approved by the owner unless noted)
+
+| # | Decision | Reason |
+|---|---|---|
+| D1 | Manual target selection for testing the segmentation component only | SAM 2.1 prompts attach to video frames; no automatic reference retrieval exists in the stack. Not a substitute for CR-01 to CR-03 |
+| D2 | A frame is retrieved only if IoU with the selected target is at least 0.5 | Presence-only scoring could reward the wrong subject |
+| D3 | MOTSynth, one sequence at a time; no full download, rendering or new data | Existing annotated synthetic data |
+| D4 | Kaggle-first; no new local CUDA environment or large local weights | Disk and VRAM limits; other projects' environments |
+| D5 | SAM 2.1 Base Plus, provisional | Subject to compatibility and resource testing |
+| D6 | Offload frames and chunk long clips; measure actual memory | The standard loader holds every frame |
+| D7 | GPU hour limits are adjustable planning limits | Nothing is measured yet |
+| D8 | One consolidated spec (`MASTER_SPEC.md`, V2.5); V2.4 kept in Git history and as a local copy | Remove contradictory appendices |
+
+## Choices made during setup, open to change
+
+| # | Choice | Reason |
+|---|---|---|
+| S1 | Project folder `Documents\retro-video-lab`, branch `phase-0-setup` | Permanent location |
+| S2 | Evaluation protocol 0.1: box prompt, middle-third reference frame, 100-pixel minimum area, up to 3 targets per clip | Must be fixed before any validation run |
+| S3 | Sequence 051 is development only | Opened during setup |
