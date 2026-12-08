@@ -164,4 +164,4 @@ Record measured wall time, peak GPU memory allocated and reserved, peak process 
 
 ## Required before any validation run
 
-- **Overlay check (Phase 2 exit condition):** draw masks on decoded frames of the development sequences and confirm alignment by eye. No validation sequence is run until it passes. If it fails, the protocol gets a new version. **Status:** stills generated, awaiting the owner's confirmation.
+- **Overlay check (Phase 2 exit condition):** draw masks on decoded frames of the development sequences and confirm alignment by eye. No validation sequence is run until it passes. If it fails, the protocol gets a new version. **Status:** passed, confirmed by the owner on 9 December 2026.

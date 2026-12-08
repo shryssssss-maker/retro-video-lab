@@ -2,7 +2,7 @@
 
 No model was run. Nothing here measures tracking, recognition or person search.
 
-**Status:** built and tested. The overlay check **awaits the owner's visual confirmation**; validation stays blocked until then.
+**Status:** passed. Built and tested on 8 December; the owner confirmed the overlay stills on 9 December 2026.
 
 ## Tests
 
@@ -48,6 +48,8 @@ Stills are in `artifacts/overlay/` on the laptop. They are dataset pictures, so 
 | 144, mean strength | 6.1 | 6.5 | 7.7 | **17.8** | 7.6 | 6.5 | 6.1 |
 
 Offset 0 is the best fit for 98.6% of 211 moving-subject samples in 051 and 99.7% of 1,521 in 144. This supports the frame numbering; the visual check decides.
+
+**Visual check (owner, 9 December 2026): passed.** In both offset comparisons the middle, unshifted mask fits. The whole-frame stills highlight everyone, and the remaining stills highlight the correct person.
 
 ## Findings
 
