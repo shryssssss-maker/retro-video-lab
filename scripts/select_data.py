@@ -13,15 +13,9 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from check_motsynth import (
-    FRAMES,
-    MASK_ID_BASE,
-    area,
-    bounding_box,
-    check,
-    read_seqinfo,
-)
+from check_motsynth import FRAMES, HEIGHT, MASK_ID_BASE, check, read_seqinfo
 from remote_zip import HttpRangeFile
+from retro.masks import area, bounding_box  # check_motsynth sets the import path
 
 SEED = 20261208
 FIXED = "051"
@@ -92,7 +86,7 @@ def eligible_targets(sequence, masks):
                 "box_track_id": mask_id - MASK_ID_BASE,
                 "mask_track_id": mask_id,
                 "reference_frame": k,
-                "prompt_box_xywh": bounding_box(frames[k][1]),
+                "prompt_box_xywh": bounding_box(frames[k][1], HEIGHT),
                 "reference_mask_area": areas[k],
                 "visible_frames": len(visible),
                 "visible_before": sum(f < k for f in visible),
@@ -133,7 +127,8 @@ class Selector:
             return self.reject(sequence, "missing: " + ", ".join(missing or ["video"]))
         for path, (archive, member) in FILES.items():
             self.archives[archive].fetch(member.format(sequence), root / path)
-        failures, stats, (_, _, masks) = check(root)
+        # Annotation rules only: selection must not depend on which videos are local.
+        failures, stats, (_, _, masks) = check(root, with_video=False)
         if failures:
             return self.reject(sequence, "failed: " + ", ".join(failures))
         tracks, targets = eligible_targets(sequence, masks)
