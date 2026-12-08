@@ -12,6 +12,7 @@ from pathlib import Path
 
 FRAMES, FPS, WIDTH, HEIGHT = 1800, 20, 1920, 1080
 MISSING_MASK_LIMIT = 0.001
+MASK_ID_BASE = 2000  # pedestrian class 2: mask id = 2000 + box id
 
 
 def decode_counts(encoded):
@@ -65,20 +66,22 @@ def read_seqinfo(text):
 
 
 def load(root):
-    """Return (seqinfo, boxes{(frame, id): visibility}, masks{frame: {id: runs}}, bad_sizes)."""
+    """Return (seqinfo, boxes{(frame, id): visibility}, masks{frame: {id: runs}},
+    bad_sizes, repeated mask ids)."""
     info = read_seqinfo((root / "mot" / "seqinfo.ini").read_text())
     boxes = {}
     for line in (root / "mot" / "gt.txt").read_text().splitlines():
         f = line.split(",")
         boxes[int(f[0]), int(f[1])] = float(f[8])
-    masks, bad_sizes = defaultdict(dict), 0
+    masks, bad_sizes, repeated = defaultdict(dict), 0, 0
     for line in (root / "mots" / "gt.txt").read_text().splitlines():
         frame, obj, _, height, width, rle = line.split(" ", 5)
         runs, length = intervals(decode_counts(rle))
         if (int(height), int(width)) != (HEIGHT, WIDTH) or length != HEIGHT * WIDTH:
             bad_sizes += 1
+        repeated += int(obj) in masks[int(frame)]
         masks[int(frame)][int(obj)] = runs
-    return info, boxes, masks, bad_sizes
+    return info, boxes, masks, bad_sizes, repeated
 
 
 def mp4_video_samples(path):
@@ -132,7 +135,7 @@ def frame_has_shared_pixel(masks):
 
 def check(root):
     """Return (list of failed rules, statistics, loaded data)."""
-    info, boxes, masks, bad_sizes = load(root)
+    info, boxes, masks, bad_sizes, repeated = load(root)
     failures = []
     wanted = {"seqLength": FRAMES, "frameRate": FPS, "imWidth": WIDTH, "imHeight": HEIGHT}
     if any(int(info.get(key, -1)) != value for key, value in wanted.items()):
@@ -142,9 +145,9 @@ def check(root):
         failures.append("frame_range")
     if bad_sizes:
         failures.append("mask_size")
-    mask_keys = {(f, obj % 1000) for f, objs in masks.items() for obj in objs}
+    mask_keys = {(f, obj - MASK_ID_BASE) for f, objs in masks.items() for obj in objs}
     unlinked = len(mask_keys - boxes.keys())
-    if unlinked:
+    if unlinked or repeated:
         failures.append("id_link")
     shared = sum(frame_has_shared_pixel(objs.values()) for objs in masks.values())
     if shared:
@@ -162,6 +165,7 @@ def check(root):
         "box_rows": len(boxes),
         "mask_rows": sum(map(len, masks.values())),
         "unlinked_masks": unlinked,
+        "repeated_mask_ids": repeated,
         "frames_with_shared_pixels": shared,
         "visible_boxes": len(visible_boxes),
         "visible_boxes_without_mask": missing,
