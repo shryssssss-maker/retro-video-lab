@@ -71,7 +71,12 @@ def main():
         "enable_gpu": True,
         "enable_tpu": False,
         "enable_internet": True,
-        "dataset_sources": ["lingyihong/longterm-vos"],
+        # The DAVIS copy is a third-party mirror; prepare.py accepts a file only
+        # if it matches the official archive's size and checksum.
+        "dataset_sources": [
+            "lingyihong/longterm-vos",
+            "namisanajahraisa/davis-2017-trainval-480p",
+        ],
         "kernel_sources": [],
         "competition_sources": [],
         "model_sources": [],

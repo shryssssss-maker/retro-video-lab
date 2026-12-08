@@ -11,6 +11,7 @@ import shutil
 import time
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "manifests" / "general-vos-v1.json"
+CHECKSUMS = ROOT / "manifests" / "davis-crc.json"
 DAVIS_URL = (
     "https://data.vision.ee.ethz.ch/csergi/share/davis/DAVIS-2017-trainval-480p.zip"
 )
@@ -68,28 +70,63 @@ def add_video(data, name, source, objects, frames, annotations):
     }
 
 
-def download_archive(path, attempts=4, wait=20):
-    """The whole official archive over one connection.
+def download_archive(path, attempts=3, wait=20, limit=420):
+    """The whole official archive over one connection, within `limit` seconds.
 
     Fetching its members one request at a time made the host stop answering.
     """
     partial = Path(f"{path}.part")
+    end = time.time() + limit
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(DAVIS_URL, timeout=120) as response:
+            with urllib.request.urlopen(DAVIS_URL, timeout=60) as response:
                 with open(partial, "wb") as file:
-                    shutil.copyfileobj(response, file, 1 << 20)
+                    while block := response.read(1 << 20):
+                        file.write(block)
+                        if time.time() > end:
+                            raise TimeoutError("DAVIS download is too slow")
             partial.replace(path)
             return path.stat().st_size
         except OSError:
-            if attempt == attempts:
+            if attempt == attempts or time.time() > end:
                 raise
             time.sleep(wait)
 
 
-def fetch_davis(videos, raw):
-    """Download the archive and keep only the listed sequences."""
+def mirror_root(base="/kaggle/input"):
+    """An attached copy of DAVIS, if there is one."""
+    for depth in range(1, 7):
+        for found in sorted(Path(base).glob("/".join(["*"] * depth))):
+            if found.name == "480p" and found.parent.name == "JPEGImages":
+                return found.parent.parent
+    return None
+
+
+def copy_mirror(videos, root, raw, checksums=CHECKSUMS):
+    """Copy the sequences, accepting only files identical to the official ones."""
+    expected = json.loads(Path(checksums).read_text())
+    wanted = {k: v for k, v in expected.items() if k.split("/")[1] in videos}
+    for name, (size, crc) in wanted.items():
+        kind, video, file = name.split("/")
+        data = (root / kind / "480p" / video / file).read_bytes()
+        if len(data) != size or f"{zlib.crc32(data):08x}" != crc:
+            raise OSError(f"mirror file differs from the official archive: {name}")
+        path = raw / kind / video / file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return len(wanted)
+
+
+def fetch_davis(videos, raw, mirror=None):
+    """Use a checked attached copy, else download the official archive."""
     raw.mkdir(parents=True, exist_ok=True)
+    mirror = mirror or mirror_root()
+    if mirror is not None:
+        try:
+            copy_mirror(videos, mirror, raw)
+            return 0
+        except OSError as error:
+            print(f"attached DAVIS copy not used: {error}", flush=True)
     archive_path = raw / "davis.zip"
     downloaded = download_archive(archive_path)
     with zipfile.ZipFile(archive_path) as archive:
