@@ -41,6 +41,6 @@ Last run log: `kaggle/run_evidence/last_run.log`.
 
 The saved Kaggle login stopped being accepted on 8 December while `kaggle auth login` still reported "already logged in". `kaggle auth login --force` fixed it. The cause is unknown.
 
-## Planned, needs approval (Phase 2)
+## Installed in Phase 2
 
-A project-only CPU virtual environment with numpy, PyAV and pytest. Expected to be well under 500 MB (estimate). No CUDA packages.
+A project-only CPU virtual environment `.venv` (`requirements-dev.txt`), 167,692,876 bytes. No CUDA packages.
