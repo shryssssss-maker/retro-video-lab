@@ -1,0 +1,17 @@
+# Datasets, weights and run outputs stay out of Git.
+data/
+weights/
+artifacts/
+.venv/
+__pycache__/
+*.pt
+*.pth
+*.mp4
+*.zip
+# Local-only copy of the earlier specification
+docs/archive/
+# Credentials
+kaggle.json
+credentials.json
+access_token
+.env
