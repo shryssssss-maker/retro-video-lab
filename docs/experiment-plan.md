@@ -1,6 +1,6 @@
 # Model improvement round: consolidated plan
 
-**Status:** `awaiting_approval` (written 9 December 2026). No GPU job has been launched for it. Phase 4 is paused. Deadline: 10 December 2026, 4 PM IST.
+**Status:** `in_progress`, approved by the owner on 9 December 2026. Phase 4 is paused. Deadline: 10 December 2026, 4 PM IST.
 
 This round measures **general-object segmentation on non-human objects**. It does not touch CR-01 to CR-03, which stay unmet, and its scores are not comparable with the Phase 3 MOTSynth scores.
 
@@ -29,6 +29,19 @@ Pinned revisions: SAM 2 `2b90b9f5`, SAMURAI `76ba1959`, SAM2Long `d70b50a7`; DAM
 
 LVOS videos were taken in a seeded order, judged from first frames only, before any model output. DAVIS is probably near its ceiling for these models; long videos are where differences should show. The original MOTSynth splits and Phase 3 results are unchanged.
 
+## Frozen candidate configurations (9 December, before any result)
+
+Owner approval: 9 December, all five arms, 10 hours. Not changed after seeing scores.
+
+| Arm | Code | Settings |
+|---|---|---|
+| sam2_bplus, sam2_large | SAM 2 `2b90b9f5` | Official B+ / L configs, post-processing off |
+| dam4sam | DAM4SAM `aad389b8` | `sam21pp-B`, authors' defaults including their post-processing; hole filling off (a no-op in their code) |
+| samurai | SAMURAI `76ba1959` | Fork's B+ SAMURAI config, post-processing off |
+| sam2long | SAM2Long `d70b50a7` | 3 pathways, `iou_thre` 0.1, `uncertainty` 2 (the repository's SAM 2.1 commands; the paper gives 0.3) |
+
+Selection: arms are ranked on development by mean J&F gain over `sam2_bplus`, averaged per video. The held-out set is run for the baseline and the two highest-ranked arms, whatever their size of gain.
+
 ## Method
 
 - Prompt: the first-frame mask. Forward tracking only, the one protocol all arms support.
@@ -36,7 +49,8 @@ LVOS videos were taken in a seeded order, judged from first frames only, before 
 - Tracking processes receive only first-frame masks. Full annotations are read only by the scorer.
 - Scores: J, F, J&F (official SAM 2 evaluator code); precision, recall, F1 at IoU 0.5; mean IoU; wrong-object frames where other objects are annotated; masks reported when the object is absent; speed, GPU memory, RAM, downloads, quota.
 - **Correctness gate:** Meta's unmodified `tools/vos_inference.py` and our driver on the same DAVIS development videos. If J&F differs by more than 1 point, comparisons stop until explained.
-- **An arm counts as better** only if its mean per-object J&F gain over the baseline has a 95% paired bootstrap interval above zero on development, and keeps a positive gain on the held-out set.
+- **Equivalence is compared per video and object**, not only in total.
+- **An arm counts as better** only if its J&F gain over the baseline has a 95% paired bootstrap interval above zero on development, resampling videos (objects of one video averaged), and keeps a positive gain on the held-out set. DAVIS, LVOS and combined are reported separately.
 
 ## Stages and GPU budget
 
