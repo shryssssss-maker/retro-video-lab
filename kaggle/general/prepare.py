@@ -144,7 +144,9 @@ def prepare(data, part="development", sets=("davis", "lvos"), only=None, lvos=No
                 continue
             base = base or lvos_root()
             frames = sorted((base / "JPEGImages" / name).glob("*.jpg"))
-            if len(frames) != entry["frames"]:
+            # The manifest holds LVOS's `frame_nums`, which is one less than the
+            # number of frames in the object's range. All frames are processed.
+            if len(frames) not in (entry["frames"], entry["frames"] + 1):
                 raise ValueError(f"{name}: {len(frames)} frames, manifest differs")
             annotations = (base / "Annotations" / name).glob("*.png")
             videos.append(
