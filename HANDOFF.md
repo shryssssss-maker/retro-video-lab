@@ -4,10 +4,11 @@ Written 8 December 2026, updated at the end of Phase 2. It lets a new working se
 
 ## 1. Where things stand
 
-- **Phases 0, 1 and 2 are done.** The owner confirmed the overlay stills on 9 December 2026.
-- Work is on branch `phase-2-media`, pushed. `phase-0-setup` is still the default branch.
-- No model has been run, trained or evaluated. There are no results.
-- The only install is the CPU-only project `.venv` (`requirements-dev.txt`). No project GPU job has been launched. No notebook has been pushed to Kaggle.
+- **Phases 0, 1 and 2 are done. Phase 3 has run and been scored** (`docs/phase-3-results.md`); the owner has not yet looked at its stills.
+- Work is on branch `phase-3-sam2`, pushed. `phase-0-setup` is still the default branch.
+- **Deadline: 10 December 2026, 4 PM.** What must be handed in is not confirmed.
+- The only local install is the CPU-only `.venv`. Model runs use the private Kaggle notebook `retro-video-lab-phase3` (Phase 3 used 0.53 GPU hours).
+- Local only: predictions, stills and demo under `artifacts/phase3/`.
 
 ## 2. The most important fact
 
@@ -74,7 +75,9 @@ The portrait query, automatic face recognition and identity-to-body association 
 - Phase 2 added the `retro/` package (decoding, timestamps, prediction format, scoring), `scripts/evaluate.py`, `scripts/verify_development.py` and `scripts/overlay.py`. None of it depends on a model or recognition method.
 - **Overlay check:** passed. Stills are in `artifacts/overlay/` (local only).
 - Owner's direction: keep building shared infrastructure and the synthetic-character prototype; CR-01 to CR-03 stay marked unresolved.
-- Next: the Phase 3 plan is in `docs/phase-ledger.md`, **awaiting the owner's approval**. Do not push to Kaggle or use GPU time before it.
+- Next: the Phase 4 plan is in `docs/phase-ledger.md`, **awaiting the owner's approval**. Every Kaggle push or GPU run needs approval.
+- The owner asked about, and has not approved, a basic portrait-search prototype.
+- Never send a file edit and a `kaggle kernels push` at the same time: push only after the edit is confirmed.
 
 ## 8. Commands
 
@@ -122,8 +125,7 @@ python -I scripts/remote_zip.py get https://motchallenge.net/data/MOTSynth_mot_a
 
 ## 10. Not verified
 
-- SAM 2 on Kaggle's Python 3.13 and PyTorch 2.11; precision on T4; real memory and speed.
-- PyAV on Kaggle.
+- Any validation or test sequence; repeatability of a model run.
 - Video of any sequence except 051 and 144 (annotations of the 10 selected sequences are checked).
 - Rockstar's GTA V terms for MOTSynth; current status of NIST FIVE and FRTE.
 - V2.5 wording was partly normalised by search-and-replace and has not been proofread end to end; fix awkward or stale sentences when found.
