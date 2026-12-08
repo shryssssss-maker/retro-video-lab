@@ -80,12 +80,11 @@ The academic prototype preserves the temporal reasoning, timestamp retrieval and
 - A completed functional project over a literature-only assignment.
 - High actual performance and strong validation rather than merely impressive architecture names.
 - No arbitrary restrictions to older models if newer work genuinely improves the relevant task.
-- Local development and training on a laptop with NVIDIA GeForce RTX 4050 (nominal 6 GB VRAM), 24 GB system RAM, Intel Core i7 and 512 GB SSD; inspect installed resources before any download or installation.
-- Cloud GPU usage as a fallback, not the starting assumption.
-- No sacrifice in scientifically justified accuracy solely to fit the local machine.
+- Kaggle-first model execution, with lightweight local development on a laptop (RTX 4050 nominal 6 GB VRAM, 24 GB RAM, Intel Core i7-13650HX, 512 GB SSD). No second local CUDA stack or large local weights. Inspect existing resources before any download or installation.
+- No sacrifice in scientifically justified accuracy solely to fit a machine.
 - A complete Markdown handover so another reader can inspect the evidence, reproduce decisions, and discover stronger methods independently.
 
-The student reports a 512 GB SSD and an existing ML development setup that may already contain Python, PyTorch, CUDA and other packages from previous projects. The installed versions, actual free SSD capacity, exact submission date, laptop CPU model, GPU power limit, operating system configuration, budget for cloud compute, and access to university accelerators have not been verified. These are implementation uncertainties, not invitations to make up hardware specifications or invent a deadline.
+The student reports a 512 GB SSD and an existing ML development setup that may already contain Python, PyTorch, CUDA and other packages from previous projects. The exact submission date, GPU power limit, budget for paid compute and access to university accelerators are not known. These are implementation uncertainties, not invitations to make up hardware specifications or invent a deadline.
 
 ### 1.4 The order of priorities
 
@@ -94,7 +93,7 @@ The student reports a 512 GB SSD and an existing ML development setup that may a
 3. Strong measured accuracy on unseen controlled material.
 4. Reproducibility and evidence quality.
 5. Completing a polished demonstration in the available time.
-6. Local compute where practical.
+6. Kaggle for model runs; local machine for everything lightweight.
 7. Cost and operational simplicity.
 
 The local GPU is a resource constraint; it is not a reason to pick a weaker model without evidence. Conversely, bigger models and cloud compute are not inherently superior. A model change requires a technical reason and measurable benefit.
@@ -138,7 +137,7 @@ The system should work even if the frontend is removed. A command-line experimen
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-01 | Load an authorized local video and validate metadata | Must |
-| FR-02 | Select a non-human target or an anonymous consenting participant instance within the recording | Must |
+| FR-02 | Operator manually selects a synthetic, non-human or anonymous consenting instance inside the recording (component testing only; does not satisfy the portrait query) | Must |
 | FR-03 | Analyze visual observations before and after a selected point in a controlled test | Must |
 | FR-04 | Preserve source-frame timestamps and permit exact frame inspection | Must |
 | FR-05 | Return visible predictions, unknown states, and processing coverage | Must |
@@ -151,13 +150,25 @@ The system should work even if the frontend is removed. A command-line experimen
 | FR-12 | Allow deletion of source footage and derived outputs | Must |
 | FR-13 | Optional human corrections for qualitative analysis, reported separately from automatic metrics | Could |
 
+### 3.1a Compulsory assignment requirements, currently unmet
+
+| ID | Requirement from the professor | Status |
+|---|---|---|
+| CR-01 | Accept an external portrait of a person as the query | **Unmet** |
+| CR-02 | Automatically recognise that person's face in the recording, with evidence and an inconclusive state | **Unmet** |
+| CR-03 | Automatically associate that identity with the corresponding body track | **Unmet** |
+
+These stay compulsory. FR-02's manual selection is not a substitute for any of them. Earlier and later appearances, masks, timestamps and clips are also required by the assignment; the prototype can demonstrate them only for a manually selected target.
+
 ### 3.2 Nonfunctional requirements
 
-Accuracy and reproducibility take precedence over UI features. A local result should be repeatable to documented numerical tolerances. A model upgrade must not silently alter frame indexing, output semantics, or metric definitions. The project must be inspectable without accessing an external hosted model API. Cloud runs, if necessary, should use the same experiment contract and only data approved for that environment.
+Accuracy and reproducibility take precedence over UI features. A result should be repeatable to documented numerical tolerances. A model upgrade must not silently alter frame indexing, output semantics, or metric definitions. The project must be inspectable without accessing an external hosted model API. Kaggle runs use the same experiment contract and only data approved for that environment.
 
 The video interface should make it easy to verify predictions against the source. The UI must not label predictions as verified unless review occurred. Timecode offsets must be visibly labeled as relative to the recording. If wall-clock capture time is unavailable, the UI must not invent it.
 
-### 3.3 Explicitly out of scope
+### 3.3 Outside the implemented prototype
+
+The items below are not built. Where an item overlaps CR-01 to CR-03 it remains a compulsory, unmet assignment requirement, not a dropped one.
 
 - Unrestricted identification of real people from external photographs or public CCTV.
 - Automated biometric face-to-trajectory or body-to-identity matching, gait identification, cross-camera surveillance, or building a persistent identity database. A standalone consent-based two-image verification study is distinct from these excluded functions.
@@ -243,7 +254,7 @@ Reddit, X, GitHub issues and practitioner blogs are useful for discovering insta
 1. The earlier 69.08 and 62.27 mAP values must not be presented as a clean chronological improvement on the same protocol. The movie-search literature contains different evaluation settings.
 2. SAM2MOT's repository is labeled official and includes benchmark documentation, but the inspected directory listing contained documentation/assets and an announcement that code would be released. Do not assume that an executable implementation is available. Check actual files and releases first.
 3. SENTRY's reported scores vary by model scale, baseline, task and split. Earlier claims of 87.0 J&F must be verified against an exact primary-source table before presenting them as a leaderboard result. The number is not retained as an established latest best score in this handover.
-4. SAM 3.1 is newer than SAM 2.1; its release is confirmed. This fact does not by itself make it the best choice for prompted retrospective tracking of the controlled object experiment.
+4. SAM 3.1 is newer than SAM 2.1; its release is confirmed. This fact does not by itself make it the best choice for prompted retrospective tracking of the controlled synthetic experiment.
 5. The earlier suggested 95–98% F1, 95% IDF1, 99% precision and 30 FPS are targets, not expected or achieved performance.
 6. The earlier suggestion to develop a separate reliability model was rejected by the student because it was not the assigned task. Do not resurrect it as a required deliverable.
 
@@ -269,7 +280,7 @@ The distinction between online and offline research is important: an online meth
 
 ### 6.4 What this literature does and does not prove
 
-The papers establish that one-reference video retrieval is not a wholly novel research problem. They also demonstrate that different protocols and domains make comparison difficult. They do not establish a current best number for the exact user scenario, and they do not provide a valid basis for extrapolating the project's expected accuracy. The original assignment's full biometric scope is not implemented by this specification. The controlled object task has its own objective and must be evaluated on its own data.
+The papers establish that one-reference video retrieval is not a wholly novel research problem. They also demonstrate that different protocols and domains make comparison difficult. They do not establish a current best number for the exact user scenario, and they do not provide a valid basis for extrapolating the project's expected accuracy. The original assignment's full biometric scope is not implemented by this specification. The controlled synthetic task has its own objective and must be evaluated on its own data.
 
 ## 7. Evolution of anonymous tracking and segmentation
 
@@ -277,7 +288,7 @@ The papers establish that one-reference video retrieval is not a wholly novel re
 
 Conventional tracking literature includes DeepSORT (2017), ByteTrack (2022), BoT-SORT (2022), StrongSORT (2023), Deep OC-SORT (2023), and Global Tracking Transformers (2022). These are relevant as background for anonymous multi-object association, occlusion and track fragmentation. They vary substantially in detectors, input data, learned features and assumptions. The earlier discussion considered them because they illustrate the evolution from conventional tracking to learned temporal architectures.
 
-The project does not need to build ten tracking systems. A straightforward working baseline and one justified candidate are sufficient for a minimal evaluation. Further experiments are worthwhile only when they answer an actual implementation question. For controlled non-human object tracking, a promptable VOS model is better aligned with the selected-instance input/output than many pedestrian-specific MOT pipelines.
+The project does not need to build ten tracking systems. A straightforward working baseline and one justified candidate are sufficient for a minimal evaluation. Further experiments are worthwhile only when they answer an actual implementation question. For controlled synthetic target tracking, a promptable VOS model is better aligned with the selected-instance input/output than many pedestrian-specific MOT pipelines.
 
 ### 7.2 SAM 2 and SAM 2.1
 
@@ -289,7 +300,7 @@ The official repository also documents Windows Subsystem for Linux as a recommen
 
 **SAM2Long: Enhancing SAM 2 for Long Video Segmentation with a Training-Free Memory Tree** [P05], ICCV 2025. The publication reports an average J&F gain of 3.7 points over 12 direct comparisons, with gains up to 5.3. The later arXiv abstract and project material describe 3.0 points averaged over 24 comparisons. These are different comparison summaries, not contradictions to resolve by selecting whichever sounds better. Cite the exact version and evaluation context.
 
-The important conclusion is limited: specialized long-video segmentation can improve on a base VOS model without requiring full retraining. The next implementer should evaluate code maturity and memory usage before committing to it. This candidate applies to the controlled object experiment only. Its published gains do not support a claim about face identification, frame retrieval F1 or full-day CCTV.
+The important conclusion is limited: specialized long-video segmentation can improve on a base VOS model without requiring full retraining. The next implementer should evaluate code maturity and memory usage before committing to it. This candidate applies to the controlled synthetic experiment only. Its published gains do not support a claim about face identification, frame retrieval F1 or full-day CCTV.
 
 ### 7.4 SAM2MOT
 
@@ -309,7 +320,7 @@ The official repository and model cards provide an implementation starting point
 
 ### 7.7 SENTRY, ECCV 2026
 
-**SENTRY: SAM2-Enhanced Neighbor-Aware and Temporally Reasoned Memory for Visual Tracking** [P10] examines stabilizing visual memory in object tracking. Its official project and code pages provide multiple configurations, benchmark results and resource comparisons. Its authors report a SAM2-L-based variant at 32.8 FPS on an A100 in their benchmark. This is a candidate for later study in the synthetic, non-human-object task if it can be reproduced. It is not a required independent tracking-reliability project.
+**SENTRY: SAM2-Enhanced Neighbor-Aware and Temporally Reasoned Memory for Visual Tracking** [P10] examines stabilizing visual memory in object tracking. Its official project and code pages provide multiple configurations, benchmark results and resource comparisons. Its authors report a SAM2-L-based variant at 32.8 FPS on an A100 in their benchmark. This is a candidate for later study in the synthetic, synthetic-target task if it can be reproduced. It is not a required independent tracking-reliability project.
 
 The exact 87.0 J&F value cited in an earlier answer was not located in the text of the official project page during the final recheck. This does not prove the number is false; it means it is not suitable as a verified best score here. The next implementer must identify the primary table, version and split before citing it.
 
@@ -342,7 +353,7 @@ All numbers are author-reported. The literature scan has not reproduced them. Th
 
 No, not for the exact original problem based on the evidence collected. The historical 69.08 mAP result is one relevant reported score, not a confirmed December 2026 world record. Modern VOS benchmark numbers answer a different task, and MOT benchmark numbers answer yet another task. Searching the newest papers is valuable, but the correct final answer is that a directly comparable latest best score has not been established. Never declare an absolute state-of-the-art result by mixing benchmark columns or using an unverified aggregator row.
 
-For the controlled implementation, measure the actual task rather than trying to claim superiority to movie biometric search or DanceTrack. If a formal VOS benchmark is used, compare only identical prompt conditions, split and metric script. If a custom non-human-object dataset is used, label it custom. A higher custom-dataset F1 than a published mAP or J&F is not evidence of surpassing the paper.
+For the controlled implementation, measure the actual task rather than trying to claim superiority to movie biometric search or DanceTrack. If a formal VOS benchmark is used, compare only identical prompt conditions, split and metric script. If a custom synthetic-target dataset is used, label it custom. A higher custom-dataset F1 than a published mAP or J&F is not evidence of surpassing the paper.
 
 ### 8.3 What changed after the research investigation?
 
@@ -358,16 +369,16 @@ The following records are binding for the initial controlled prototype unless th
 **Rationale:** The assignment concerns a recording already available for analysis; live latency is not a stated requirement.  
 **Alternative:** Online streaming. Adds infrastructure, timing constraints and a different causal problem.  
 **Evidence:** P01 and P07 establish the distinction between offline and online research; the controlled retrospective objective also directly requires earlier-frame reporting.  
-**Validation:** A held-out synthetic or non-human-object recording with a middle reference selection has correct results before and after the reference.  
+**Validation:** A held-out synthetic or non-human recording with a middle reference selection has correct results before and after the reference.  
 **Reconsideration:** Only if the professor separately requires live processing.
 
 ### ADR-002 — Use an accessible prompted segmentation baseline
 
-**Decision:** Use the official SAM 2.1 model family as the initial executable baseline for non-human object tests.  
+**Decision:** Use official SAM 2.1 Base Plus as the provisional baseline on MOTSynth synthetic characters (and non-human objects where useful), subject to compatibility and resource testing on Kaggle. It accepts prompts on frames of the video only; it cannot take a separate reference image.  
 **Rationale:** Available code, checkpoints, documentation and established VOS metrics. It is a practical foundation model, not a biometric identity model.  
 **Alternatives:** SAM2Long, SAM 3.1, SENTRY and other general VOS variants. These should not block a runnable baseline.  
 **Evidence:** P04, P05, P09, P10.  
-**Validation:** Reproduce an official permitted object example, then run a controlled held-out object fixture.  
+**Validation:** Run one development clip, measure memory and speed, then evaluate held-out sequences under the predeclared protocol.  
 **Reconsideration:** A newer candidate is available, licensed, reproducible and demonstrably superior on the same controlled validation protocol.
 
 ### ADR-003 — No mandatory custom reliability model
@@ -383,13 +394,13 @@ The following records are binding for the initial controlled prototype unless th
 **Validation:** Report frozen baseline and any adapted checkpoint separately. Use disjoint training and test data.  
 **Reconsideration:** Professor supplies an explicit training rubric or baseline errors demonstrate domain adaptation is necessary.
 
-### ADR-005 — Local first, accuracy first
+### ADR-005 — Kaggle-first, accuracy first
 
-**Decision:** Develop, inspect data and establish resource baselines locally. Cloud is justified only by measured feasibility or deadline constraints.  
-**Rationale:** RTX 4050 has limited dedicated VRAM but can support substantial experimentation.  
-**Alternative:** Starting with a paid high-end cloud GPU. May be needless for the MVP.  
-**Validation:** Record local memory and runtime, attempted mitigations, and reasons before escalating.  
-**Reconsideration:** A preferred configuration demonstrably exceeds available memory or time budget.
+**Decision:** Run models on Kaggle. Use the laptop for code, Git, documentation, CPU tests and application work. Do not install another local CUDA environment or download large weights locally.
+**Rationale:** Kaggle offers two 15 GiB T4 GPUs; the laptop has 6 GB VRAM and limited free disk, and already holds CUDA environments belonging to other projects.
+**Alternative:** Local inference. Only with a demonstrated need, an existing safe environment and owner approval.
+**Validation:** Each run records device, precision, measured memory and runtime, and quota used.
+**Reconsideration:** Kaggle quota, compatibility or storage proves insufficient (Section 18).
 
 ### ADR-006 — Ground truth and metrics before dashboard polish
 
