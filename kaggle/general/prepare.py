@@ -7,6 +7,7 @@ data/videos.json                   what was prepared
 """
 
 import json
+import os
 import shutil
 import time
 import urllib.request
@@ -94,7 +95,9 @@ def download_archive(path, attempts=3, wait=20, limit=420):
 
 
 def mirror_root(base="/kaggle/input"):
-    """An attached copy of DAVIS, if there is one."""
+    """An attached or local copy of DAVIS, if there is one."""
+    if os.environ.get("DAVIS_ROOT"):
+        return Path(os.environ["DAVIS_ROOT"])
     for depth in range(1, 7):
         for found in sorted(Path(base).glob("/".join(["*"] * depth))):
             if found.name == "480p" and found.parent.name == "JPEGImages":
