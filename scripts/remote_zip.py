@@ -60,8 +60,11 @@ class HttpRangeFile(io.RawIOBase):
             return b""
         offset = self.pos - self.buf_start
         if offset < 0 or offset + n > len(self.buf):
-            end = min(self.pos + max(n, CHUNK), self.size) - 1
-            self.buf_start, self.buf = self.pos, self._fetch(self.pos, end)
+            # Keep what is already buffered so no byte is transferred twice.
+            kept = self.buf[offset:] if 0 <= offset < len(self.buf) else b""
+            start = self.pos + len(kept)
+            end = min(start + max(n - len(kept), CHUNK), self.size) - 1
+            self.buf_start, self.buf = self.pos, kept + self._fetch(start, end)
             offset = 0
         self.pos += n
         return self.buf[offset : offset + n]
