@@ -1,0 +1,309 @@
+{
+ "name": "general-vos-v1",
+ "seed": 20261209,
+ "scope": "Non-human objects. First-frame mask prompt, forward tracking only.",
+ "rules": {
+  "davis2017_val": "every object whose DAVIS category is not person",
+  "lvos_v1_val": "videos ordered by SHA-256 of '<seed>:<video>'; excluded ones skipped; first 12 are development, next 12 held out",
+  "excluded_lvos": {
+   "x3nD3QQ9": "the annotated motorcycle includes its rider",
+   "d83wYdy0": "no annotated object in the first frame",
+   "cUD1dwuP": "every annotated object is a person"
+  }
+ },
+ "sources": {
+  "davis": "DAVIS-2017-trainval-480p.zip (data.vision.ee.ethz.ch)",
+  "lvos": "Kaggle dataset lingyihong/longterm-vos, valid split"
+ },
+ "development": {
+  "davis": [
+   {
+    "video": "bike-packing",
+    "objects": {
+     "1": "bicycle"
+    }
+   },
+   {
+    "video": "blackswan",
+    "objects": {
+     "1": "bird"
+    }
+   },
+   {
+    "video": "bmx-trees",
+    "objects": {
+     "1": "bicycle"
+    }
+   },
+   {
+    "video": "camel",
+    "objects": {
+     "1": "camel"
+    }
+   },
+   {
+    "video": "car-roundabout",
+    "objects": {
+     "1": "car"
+    }
+   },
+   {
+    "video": "car-shadow",
+    "objects": {
+     "1": "car"
+    }
+   },
+   {
+    "video": "cows",
+    "objects": {
+     "1": "cow"
+    }
+   },
+   {
+    "video": "dog",
+    "objects": {
+     "1": "dog"
+    }
+   },
+   {
+    "video": "dogs-jump",
+    "objects": {
+     "1": "dog",
+     "2": "dog"
+    }
+   },
+   {
+    "video": "drift-chicane",
+    "objects": {
+     "1": "car"
+    }
+   },
+   {
+    "video": "drift-straight",
+    "objects": {
+     "1": "car"
+    }
+   },
+   {
+    "video": "goat",
+    "objects": {
+     "1": "goat"
+    }
+   },
+   {
+    "video": "gold-fish",
+    "objects": {
+     "1": "fish",
+     "2": "fish",
+     "3": "fish",
+     "4": "fish",
+     "5": "fish"
+    }
+   },
+   {
+    "video": "horsejump-high",
+    "objects": {
+     "1": "horse"
+    }
+   },
+   {
+    "video": "kite-surf",
+    "objects": {
+     "1": "sail",
+     "2": "surfboard"
+    }
+   },
+   {
+    "video": "lab-coat",
+    "objects": {
+     "1": "cellphone",
+     "2": "cellphone"
+    }
+   },
+   {
+    "video": "libby",
+    "objects": {
+     "1": "dog"
+    }
+   },
+   {
+    "video": "loading",
+    "objects": {
+     "2": "box"
+    }
+   },
+   {
+    "video": "mbike-trick",
+    "objects": {
+     "2": "motorcycle"
+    }
+   },
+   {
+    "video": "motocross-jump",
+    "objects": {
+     "2": "motorcycle"
+    }
+   },
+   {
+    "video": "paragliding-launch",
+    "objects": {
+     "1": "backpack",
+     "3": "paraglide"
+    }
+   },
+   {
+    "video": "pigs",
+    "objects": {
+     "1": "pig",
+     "2": "pig",
+     "3": "pig"
+    }
+   },
+   {
+    "video": "scooter-black",
+    "objects": {
+     "2": "motorcycle"
+    }
+   },
+   {
+    "video": "shooting",
+    "objects": {
+     "1": "gun",
+     "3": "rope"
+    }
+   },
+   {
+    "video": "soapbox",
+    "objects": {
+     "1": "kart"
+    }
+   }
+  ],
+  "lvos": [
+   {
+    "video": "MKnlVo6x",
+    "object": 1,
+    "frames": 702
+   },
+   {
+    "video": "X5U0z8VI",
+    "object": 1,
+    "frames": 394
+   },
+   {
+    "video": "KfcCU1ma",
+    "object": 1,
+    "frames": 850
+   },
+   {
+    "video": "v3uNUctx",
+    "object": 1,
+    "frames": 824
+   },
+   {
+    "video": "kozmQMck",
+    "object": 1,
+    "frames": 231
+   },
+   {
+    "video": "49TNsJzk",
+    "object": 1,
+    "frames": 579
+   },
+   {
+    "video": "ikcMMycg",
+    "object": 1,
+    "frames": 899
+   },
+   {
+    "video": "3nsHQkEK",
+    "object": 1,
+    "frames": 326
+   },
+   {
+    "video": "FiRTBMg2",
+    "object": 1,
+    "frames": 243
+   },
+   {
+    "video": "rUaDdVmD",
+    "object": 1,
+    "frames": 380
+   },
+   {
+    "video": "8lxxCA5h",
+    "object": 1,
+    "frames": 334
+   },
+   {
+    "video": "9mBuSvT2",
+    "object": 1,
+    "frames": 334
+   }
+  ]
+ },
+ "held_out": {
+  "lvos": [
+   {
+    "video": "dtHbJvYy",
+    "object": 1,
+    "frames": 703
+   },
+   {
+    "video": "HNrCxhwd",
+    "object": 1,
+    "frames": 1439
+   },
+   {
+    "video": "N6CONZUW",
+    "object": 1,
+    "frames": 1087
+   },
+   {
+    "video": "D4AgqLQL",
+    "object": 1,
+    "frames": 243
+   },
+   {
+    "video": "bl6VuRYE",
+    "object": 1,
+    "frames": 455
+   },
+   {
+    "video": "NFbsxmYE",
+    "object": 1,
+    "frames": 806
+   },
+   {
+    "video": "VhwRKgVS",
+    "object": 1,
+    "frames": 1523
+   },
+   {
+    "video": "Gy1gwYZD",
+    "object": 1,
+    "frames": 370
+   },
+   {
+    "video": "8MfWMkrt",
+    "object": 1,
+    "frames": 419
+   },
+   {
+    "video": "7BcOR5aJ",
+    "object": 1,
+    "frames": 1455
+   },
+   {
+    "video": "gdqCcvs2",
+    "object": 1,
+    "frames": 456
+   },
+   {
+    "video": "nfcT3owb",
+    "object": 1,
+    "frames": 1120
+   }
+  ]
+ }
+}
