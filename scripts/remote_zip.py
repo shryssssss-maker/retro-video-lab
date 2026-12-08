@@ -6,9 +6,12 @@ Standard library only. Usage:
 """
 
 import io
+import struct
 import sys
+import threading
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 CHUNK = 1 << 20  # read-ahead size
@@ -17,10 +20,12 @@ CHUNK = 1 << 20  # read-ahead size
 class HttpRangeFile(io.RawIOBase):
     """Seekable read-only file over HTTP that counts the bytes it transfers."""
 
-    def __init__(self, url):
+    def __init__(self, url, chunk=CHUNK):
         self.url = url
+        self.chunk = chunk
         self.pos = 0
         self.transferred = 0
+        self.lock = threading.Lock()
         self.buf_start = 0
         self.buf = b""
         request = urllib.request.Request(url, method="HEAD")
@@ -45,11 +50,45 @@ class HttpRangeFile(io.RawIOBase):
         request = urllib.request.Request(
             self.url, headers={"Range": f"bytes={start}-{end}"}
         )
-        with urllib.request.urlopen(request, timeout=300) as response:
-            if response.status != 206:
-                raise RuntimeError("server ignored the Range header; aborting")
-            data = response.read()
-        self.transferred += len(data)
+        for attempt in range(1, 5):
+            try:
+                with urllib.request.urlopen(request, timeout=120) as response:
+                    if response.status != 206:
+                        raise RuntimeError("server ignored the Range header; aborting")
+                    data = response.read()
+                if len(data) != end - start + 1:
+                    raise OSError("short read")
+                break
+            except OSError:
+                if attempt == 4:
+                    raise
+        with self.lock:
+            self.transferred += len(data)
+        return data
+
+    def member_bytes(self, info):
+        """Fetch one stored or deflated member without moving the file position.
+
+        Safe to call from several threads. The CRC is checked.
+        """
+        start = info.header_offset
+        # 30-byte local header, then name and extra field of at most a few hundred bytes.
+        guess = 30 + len(info.filename.encode()) + 256 + info.compress_size
+        raw = self._fetch(start, min(start + guess, self.size) - 1)
+        if raw[:4] != b"PK\x03\x04":
+            raise zipfile.BadZipFile(f"no local header for {info.filename}")
+        name_len, extra_len = struct.unpack("<HH", raw[26:30])
+        begin = 30 + name_len + extra_len
+        missing = begin + info.compress_size - len(raw)
+        if missing > 0:
+            raw += self._fetch(start + len(raw), start + len(raw) + missing - 1)
+        data = raw[begin : begin + info.compress_size]
+        if info.compress_type == zipfile.ZIP_DEFLATED:
+            data = zlib.decompress(data, -zlib.MAX_WBITS)
+        elif info.compress_type != zipfile.ZIP_STORED:
+            raise zipfile.BadZipFile(f"unsupported compression in {info.filename}")
+        if zlib.crc32(data) != info.CRC:
+            raise zipfile.BadZipFile(f"CRC mismatch for {info.filename}")
         return data
 
     def read(self, n=-1):
@@ -63,7 +102,7 @@ class HttpRangeFile(io.RawIOBase):
             # Keep what is already buffered so no byte is transferred twice.
             kept = self.buf[offset:] if 0 <= offset < len(self.buf) else b""
             start = self.pos + len(kept)
-            end = min(start + max(n - len(kept), CHUNK), self.size) - 1
+            end = min(start + max(n - len(kept), self.chunk), self.size) - 1
             self.buf_start, self.buf = self.pos, kept + self._fetch(start, end)
             offset = 0
         self.pos += n
