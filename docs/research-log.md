@@ -17,4 +17,12 @@ These are what sources state. None is a project result.
 
 ## Calculation, not a measurement
 
-1800 frames × 3 × 1024 × 1024 × 4 bytes ≈ 21 GiB for the standard loader on one clip. Assumes a 1024 input size (the model config was not read). Measure in Phase 3.
+1800 frames × 3 × 1024 × 1024 × 4 bytes ≈ 21 GiB for the standard loader on one clip. Measure in Phase 3.
+
+## SAM 2 source, read 9 December 2026 at commit `2b90b9f5`
+
+- `sam2.1_hiera_b+.yaml` sets `image_size: 1024`.
+- The loader keeps every frame as `float32`. Its MP4 path needs `decord`, which is not installed with the package; the JPEG-folder path reserves the whole array first.
+- The asynchronous loader also keeps every frame once loaded.
+- The predictor reads one frame at a time by index (`sam2_video_predictor.py` line 713).
+- JPEG preparation: PIL resize to 1024 × 1024, divide by 255, subtract mean (0.485, 0.456, 0.406), divide by std (0.229, 0.224, 0.225).
