@@ -27,3 +27,7 @@
 | S10 | Own sample-table reader for the independent timestamp check; no `ffprobe` or MP4 library | Libraries tried did not give per-frame times (`phase-2-results.md`) |
 | S11 | MP4 with one unrotated video stream only; other input rejected (approved with Phase 2) | Nothing is converted silently |
 | S12 | Border annotation gap documented, scoring unchanged (open to the owner's change before validation) | Changing a scoring rule needs the owner's decision |
+| S13 | Frames held as resized 8-bit and converted on request (approved with Phase 3, 9 December) | Same values as the official loader at about a quarter of the memory |
+| S14 | SAM 2 CUDA extension built, official defaults, `float16` | Owner's condition not to change inference behaviour |
+| S15 | Both T4s of one session used, one target per GPU (not separately approved beforehand) | Same quota, same inference, needed to finish |
+| S16 | Full run extended to 24 minutes, about 0.57 hours in total (approved 9 December) | A mistaken repeat check run had used part of the allocation |

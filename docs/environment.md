@@ -24,7 +24,7 @@ CUDA PyTorch environments belonging to other projects were reported by the first
 | Software | Python 3.13.16, PyTorch 2.11.0+cu130, torchvision 0.26.0+cu130, numpy 2.1.3, opencv-python 4.14.0.94, pandas 2.3.3, scikit-learn 1.6.1, FFmpeg at /usr/bin/ffmpeg |
 | Quota | GPU 29.90 of 30.00 h left, TPU 20 h; refresh 2026-12-12 00:00 UTC |
 
-**Not checked on Kaggle:** PyAV, hydra-core, iopath, transformers version, SAM 2 installation, FFmpeg version.
+**Checked in Phase 3 (9 December):** SAM 2 installs and its CUDA extension builds (nvcc 13.0); PyAV 19.0.2, hydra-core 1.3.2 and iopath 0.1.10 installed without changing PyTorch. Details in `phase-3-results.md`. Quota after Phase 3: 29.37 of 30 h.
 
 ## Preserved notebook
 
