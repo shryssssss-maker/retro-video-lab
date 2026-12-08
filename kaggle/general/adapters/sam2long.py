@@ -20,9 +20,11 @@ then returns (obj_ids, masks), masks[i] belonging to frame start_frame_idx + i
 and taken from the best pathway. So nothing is yielded until tracking is done.
 """
 
+import os
 import sys
 from pathlib import Path
 
+import os
 import numpy as np
 
 NAME = "SAM2Long"
@@ -84,7 +86,9 @@ class Adapter:
             return store, video.height, video.width
 
         self.module.load_video_frames = load_video_frames
-        with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+        with torch.inference_mode(), torch.autocast(
+                "cuda", dtype=getattr(torch, os.environ.get("PRECISION", "float16"))
+            ):
             state = predictor.init_state(
                 video_path="frame-store",
                 offload_video_to_cpu=True,

@@ -12,11 +12,14 @@ used. Differences from their scripts:
   - frame 0 yields the tracker's own initialisation mask, not the given mask.
 """
 
+import os
 import sys
+import os
 import types
 from enum import Enum
 from pathlib import Path
 
+import os
 import numpy as np
 from PIL import Image
 
@@ -151,7 +154,9 @@ class Adapter:
 
         def run(step, index, *arguments):
             image = Image.fromarray(video.rgb(index))
-            with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+            with torch.inference_mode(), torch.autocast(
+                "cuda", dtype=getattr(torch, os.environ.get("PRECISION", "float16"))
+            ):
                 return step(image, *arguments)["pred_mask"] > 0
 
         try:

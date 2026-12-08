@@ -1,4 +1,4 @@
-"""Run arms of the general-object benchmark on this machine's GPU.
+﻿"""Run arms of the general-object benchmark on this machine's GPU.
 
 Usage: python scripts/run_local.py --python GPU_PYTHON --out NAME
            [--only VIDEO ...] [--hours H] ARM...
@@ -61,7 +61,8 @@ def main():
         path = out / f"job_{arm}.json"
         path.write_text(json.dumps(job))
         packages = repo / adapter.PYTHONPATH if repo else source("sam2")
-        env = {**os.environ, "PYTHONPATH": str(packages), "TQDM_DISABLE": "1"}
+        extras = os.pathsep.join([str(packages), str(LOCAL / "extras")])
+        env = {**os.environ, "PYTHONPATH": extras, "TQDM_DISABLE": "1"}
         started = time.time()
         with open(out / f"log_{arm}.txt", "w", encoding="utf-8") as log:
             code = subprocess.run(
@@ -97,6 +98,7 @@ def main():
             ],
             stdout=subprocess.DEVNULL,
             check=False,
+            env=env,
         )
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
 

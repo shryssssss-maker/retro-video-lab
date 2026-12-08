@@ -19,6 +19,7 @@ selection loop scans back to the last frames that passed, so it gets slower.
 
 from pathlib import Path
 
+import os
 import numpy as np
 
 NAME = "SAMURAI"
@@ -78,7 +79,9 @@ class Adapter:
 
         self.module.load_video_frames = load_video_frames
         self.reset()
-        with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+        with torch.inference_mode(), torch.autocast(
+                "cuda", dtype=getattr(torch, os.environ.get("PRECISION", "float16"))
+            ):
             state = self.predictor.init_state(
                 video_path="frame-store", offload_video_to_cpu=True
             )

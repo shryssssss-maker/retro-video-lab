@@ -4,6 +4,8 @@ The differences from that script: frames come from the shared frame store
 (same preprocessing values) and autocast is float16 for the T4, not bfloat16.
 """
 
+import os
+
 import numpy as np
 
 NAME = "SAM 2.1"
@@ -38,7 +40,9 @@ class Adapter:
             return store, video.height, video.width
 
         self.module.load_video_frames = load_video_frames
-        with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
+        # Meta's own scripts use bfloat16; a T4 needs float16.
+        precision = getattr(torch, os.environ.get("PRECISION", "float16"))
+        with torch.inference_mode(), torch.autocast("cuda", dtype=precision):
             state = self.predictor.init_state(
                 video_path="frame-store", offload_video_to_cpu=True
             )
