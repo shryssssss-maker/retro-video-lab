@@ -85,11 +85,15 @@ A mask on the wrong subject can therefore never be a correct retrieval.
 | Format | `seqinfo.ini` is not 1800 frames, 20 fps, 1920×1080 |
 | Frame range | Any box or mask frame is outside 1–1800 |
 | Mask size | Any run-length mask does not cover exactly 1920×1080 pixels |
-| ID link | Any mask has no box with the same frame and `mask id % 1000` |
+| ID link | A mask ID is not `2000 + box ID` for a box in the same frame, or a frame lists one mask ID twice |
 | Visible only | Any two masks in one frame share a pixel (all frames) |
 | Missing masks | More than 0.1% of boxes with visibility > 0 have no mask |
 
 The 0.1% allowance was set after seeing only sequence 051, which had none missing.
+
+**ID link was tightened during selection, before any model run.** The first wording linked by `mask id % 1000`. Some sequences repeat the ID `10000` for several people in one frame, and `10000 % 1000` is 0, so those rows could pass as box 0's mask. In sequence 626 the number of such rows equals the number of visible boxes without a mask. The selection was restarted after this change.
+
+Sequences with such rows are rejected, not repaired. The chosen sequences are therefore not a random sample of the static ones, and may under-represent crowded scenes.
 
 ## Resources
 
