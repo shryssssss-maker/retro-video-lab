@@ -1317,9 +1317,9 @@ Sections 29 to 39 cover execution rules, phases, evidence and operations. Versio
 
 The implementer receives this document as a self-contained source of requirements, historical evidence, proposed technical defaults and implementation boundaries. It must not assume it can read the previous discussion. It should inspect the actual project directory and operating environment rather than assuming a blank machine. It must not treat any earlier summary's confidence as experimental verification.
 
-The owner is an engineering student who approached a professor for AI/ML opportunities. The priority is a working project with demonstrable quantitative evidence, not a lengthy comparative study, a novel reliability tracker, a fashionable architecture for its own sake, or an elaborate production SaaS. The professor's oral assignment described external-reference person identification followed by retrospective body highlighting in prerecorded footage, including earlier non-frontal appearances, with honest uncertainty. This is the motivating requirement, not a claim of completed functionality. The executable scope here is an integrated reference-guided retrieval and segmentation workflow for non-biometric objects and synthetic scenes, manually selected anonymous subjects in controlled footage, plus a separate consent-based two-image facial verification study. The identity-to-trajectory integration in the original assignment remains outside this build scope. This difference is material and must be discussed with the owner and professor before the prototype is represented as satisfying the assignment. Neither the developer nor the dashboard should imply otherwise.
+The owner is an engineering student who approached a professor for AI/ML opportunities. The priority is a working project with demonstrable quantitative evidence, not a lengthy comparative study, a novel reliability tracker, a fashionable architecture for its own sake, or an elaborate production SaaS. The professor's oral assignment described external-reference person identification followed by retrospective body highlighting in prerecorded footage, including earlier non-frontal appearances, with honest uncertainty. This is the motivating requirement, not a claim of completed functionality. The executable scope here is manually prompted segmentation and tracking of synthetic characters, non-human objects or anonymous consenting subjects, plus a separate optional two-image verification study. There is no automatic reference retrieval. The portrait recognition and identity association requirements are compulsory and unmet. This difference is material and must be discussed with the owner and professor before the prototype is represented as satisfying the assignment. Neither the developer nor the dashboard should imply otherwise.
 
-Do not conflate the original requirement with the allowed prototype, or silently replace the former in a supervisor-facing explanation. Do not build automated biometric association across video, person search by external facial reference, public CCTV tracking of identifiable people, biometric watchlists, face-to-body identity mappings, or mechanisms for reconnecting identifiable people's trajectories. The synthetic-object reference workflow and the standalone verification study have distinct inputs, outputs, evaluation sets and artifacts; no join key, shared identity index, or automatic handoff from the facial study to video tracking. Synthetic ground truth is for evaluation, not an excuse to build a transferable public surveillance identity pipeline. Human-subject demonstration must be controlled, authorized, and manually initialized without biometric association.
+Do not conflate the original requirement with the allowed prototype, or silently replace the former in a supervisor-facing explanation. Do not build automated biometric association across video, person search by external facial reference, public CCTV tracking of identifiable people, biometric watchlists, face-to-body identity mappings, or mechanisms for reconnecting identifiable people's trajectories. The manually prompted workflow and the standalone verification study have distinct inputs, outputs, evaluation sets and artifacts; no join key, shared identity index, or automatic handoff from the facial study to video tracking. Synthetic ground truth is for evaluation, not an excuse to build a transferable public surveillance identity pipeline. Human-subject demonstration must be controlled, authorized, and manually initialized without biometric association.
 
 ### 29.2 Mandatory stage-opening discussion
 
@@ -1363,7 +1363,7 @@ For general-object segmentation research, use official project pages, arXiv, CVF
 
 ### 29.6 Project-management conventions
 
-Use a single source of truth for model configuration and run manifests. Suggested small documents in the project repository (the owner is receiving one Markdown master file; these are future working files generated by the implementer, not additional delivered files):
+Use a single source of truth for model configuration and run manifests. Working documents in the project repository:
 
 | Working file | Contents |
 |---|---|
@@ -1372,13 +1372,15 @@ Use a single source of truth for model configuration and run manifests. Suggeste
 | `docs/research-log.md` | Source title, URL, date checked, supported claim, evidence quality, caveats |
 | `docs/environment.md` | Verified local environment and changes |
 | `docs/data-provenance.md` | Permitted use, provenance, annotation and split records |
-| `docs/limitations.md` | Actual failures, scope gaps, privacy and unresolved findings |
+| `docs/requirements.md` | Compulsory requirement status, permitted claims, scope gaps |
+| `docs/evaluation-protocol.md` | Binding scoring, prompt and split rules |
+| `docs/limitations.md` | Actual failures and privacy findings, once runs exist |
 | `docs/results.md` | Tables computed from run artifacts, not copied from papers |
 | `README.md` | Setup, smallest reproducible example, scope and commands |
 
 Do not include private machine paths, names of volunteers, tokens, passwords, biometric templates, unapproved recordings or cloud secrets in public repository documents. Redact local inventory before sharing it. Store evidence required to reproduce a run without publishing sensitive raw data.
 
-## 30. Phase 0 detailed local inventory and zero-duplication policy
+## 30. Phase 0 inventory and zero-duplication policy
 
 ### 30.1 Hardware facts and assumptions
 
@@ -1449,7 +1451,9 @@ for command in ['ffmpeg', 'ffprobe', 'git', 'nvidia-smi', 'nvcc']:
 
 Some modules can come from differently named distributions (e.g., headless OpenCV); absence of one distribution name does not prove the module is unavailable. An import specification is only a preliminary check; use actual imports and tests in the intended environment before deciding compatibility. Avoid dumping environment variables wholesale because they may contain credentials.
 
-### 30.3 CUDA verification and a tiny computation
+### 30.3 CUDA verification (optional locally)
+
+Run this only if a local GPU test is ever approved. It is not a Phase 0 exit condition.
 
 NVIDIA driver support, a system CUDA toolkit (`nvcc`), and the CUDA runtime associated with the installed PyTorch build are not the same thing. The `CUDA Version` displayed by `nvidia-smi` describes driver capability, not necessarily the installed toolkit. A PyTorch binary may run with its packaged runtime even if `nvcc` is absent. A compiler may still be necessary for a specific extension; consult that extension's supported build requirements before installing a toolkit.
 
@@ -1497,33 +1501,27 @@ Space budget = existing free space − planned compressed downloads − extracte
 
 ### 30.6 What Phase 0 must produce
 
-**Kaggle subtask update:** the owner's existing notebook `shreyassingh26/notebook5f9072987f` has passed GPU/environment smoke tests, and An earlier audit reports it has pulled the notebook and inspected its last log. Reuse that evidence (Section 36); do not repeat GPU tests or reinstall dependencies without a concrete reason. Local inventory, CLI version/current quota and checkpoint persistence are still open; Phase 0 as a whole is not complete.
-
-- Read-only verified environment inventory; actual Python executable and package compatibility state.
-- Tiny CUDA test result or precise failure; current free VRAM, RAM and SSD space.
-- A resource reuse ledger, including existing checkpoints or datasets that can be used legally and safely.
-- Minimal missing-dependency plan, estimated transfer and unpack sizes, and owner approvals where needed.
-- A decision about existing versus isolated environment, recorded with reasons.
-- A confirmed project directory and artifact/cache location plan.
-- Explicit deadline and professor rubric questions if still unknown (scope, deadline, required training, expected demonstration length); these must not prevent harmless local checks.
-
-Do not claim Phase 0 passed until the evidence is available. If a tool is unavailable, say so rather than fabricating machine details.
+- A permanent project folder under version control, with the original Kaggle notebook preserved unmodified and checksummed.
+- A verified environment record for the laptop (read-only checks) and Kaggle (quota, CLI version, last run evidence), with no new GPU run.
+- Dataset accessibility findings: single-sequence extraction, actual sizes, annotation formats, license.
+- A written evaluation protocol, decision log, phase ledger and compulsory-requirement status.
+- Remaining blockers and the next phase plan, presented for approval.
 
 ## 31. Expanded implementation phases and release gates
 
 ### 31.1 Ordering and completion policy
 
-**Compute allocation:** Section 36.4 specifies a phase-by-phase Kaggle decision matrix. Phase 0 Kaggle smoke checks are complete; Phase 3 is the first likely substantive cloud job only if approved and justified by local feasibility. Phases 5, 7 and 8 may need cloud for the permitted synthetic/non-human task, while Phase 6 remains local only. Do not advance phase gates simply because Kaggle is configured.
+**Compute allocation:** Section 36.4 gives the phase-by-phase Kaggle plan. Phase 3 is the first project GPU run, after approval. Phase 6 stays local. Do not advance phase gates simply because Kaggle is configured.
 
 The following plan expands the compact gates in Section 23. The phase numbers are dependency gates rather than guaranteed dates. The owner said the task is urgent but did not provide a specific deadline. At Phase 0, ask only if the deadline or grading conditions remain unknown; after real profiling, agree on a schedule that prioritizes essential deliverables. Maintain a shortest path to a working controlled prototype: Phases 0–5, 8–10 are the critical path; Phase 6 is the separate optional verification study, Phase 7 is conditional improvement/training, and Phase 9 contains only the minimum useful UI. Phase 6 can be conducted independently when authorized data and time are available. A failed or blocked optional phase must not derail the core object-retrieval deliverable. Any external compute is an exception inside the phase that needs it, not a mandatory milestone. There is no measured project runtime yet, so do not promise a calendar finish date based on this document.
 
 | Phase | Deliverable | Finish condition | Depends on |
 |---|---|---|---|
-| 0 | Local audit and scope | Evidence inventory and owner discussion | None |
+| 0 | Environment, data access and scope | Evidence inventory and owner discussion | None |
 | 1 | Data protocol and fixture | Licensed data, ground truth, frozen split rules | 0 |
 | 2 | Media and evaluation engine | Correct timestamps and tested metric arithmetic | 1 |
 | 3 | Segmentation baseline | Runnable SAM 2.1 controlled-object example and profile | 2 |
-| 4 | Controlled integrated retrieval | Reference selection to source-aligned masks and time report | 3 |
+| 4 | Manually prompted retrospective workflow | Reference selection to source-aligned masks and time report | 3 |
 | 5 | Validation and failure audit | Measured results on development validation scenes | 4 |
 | 6 | Separate verification study | Consent, independent image-pair evaluation, disclosed limits | 0 and approvals |
 | 7 | Conditional improvements | Measured benefit or justified skip | 5 |
@@ -1533,9 +1531,9 @@ The following plan expands the compact gates in Section 23. The phase numbers ar
 
 ### 31.2 Phase 1 — Data, ground truth and scope lock
 
-**Discuss first:** confirm approved controlled data sources, exact demonstration expectations, initial benchmark and what training means for the professor. Check licenses before acquisition. Review the dataset inventory and select the smallest appropriate initial data; all downloads follow Phase 0. The approved main task is general object retrieval, not identifying people from external portraits. The optional facial experiment remains separate (Section 32).
+**Discuss first:** confirm approved controlled data sources, exact demonstration expectations, initial benchmark and what training means for the professor. Check licenses before acquisition. Review the dataset inventory and select the smallest appropriate initial data; all downloads follow Phase 0. The approved implementation task is manually prompted tracking, not identifying people from external portraits. The optional facial experiment remains separate (Section 32).
 
-**Implementation work:** define the controlled input format and test scenarios; select existing permitted synthetic clips and labels, then a separate held-out scene manifest. Use tiny deterministic CPU-only fixtures for unit tests rather than generating a research dataset. Use DAVIS for a standardized non-human VOS example if its terms permit. Use Kubric/MOVi for generated scenes, LVOS v2 for extended segmentation, and MOSE v2 for difficult cases as needed; do not download them all at once. Record official splits, source, license, selection criteria, data version and size. Avoid using test masks as model prompts except where a benchmark protocol explicitly defines a supplied initial mask. An in-video prompt for the experiment is not evidence that external-photo recognition works. Include no-target cases in synthetic non-biometric fixtures. Record whether each frame is visible, absent, occluded or not annotated, using independent simulator labels or reviewed manual annotation. CVAT is optional when manual labels are necessary. A model's predictions are never accepted as the final ground truth without independent review.
+**Implementation work:** define the controlled input format and test scenarios; select existing permitted synthetic clips and labels, then a separate held-out scene manifest. Use tiny deterministic CPU-only fixtures for unit tests rather than generating a research dataset. Use MOTSynth sequences as the data. DAVIS, Kubric/MOVi, LVOS v2 and MOSE v2 are acquired only if a specific gap requires one. Record official splits, source, license, selection criteria, data version and size. Avoid using test masks as model prompts except where a benchmark protocol explicitly defines a supplied initial mask. An in-video prompt for the experiment is not evidence that external-photo recognition works. Include no-target cases in synthetic non-biometric fixtures. Record whether each frame is visible, absent, occluded or not annotated, using independent simulator labels or reviewed manual annotation. CVAT is optional when manual labels are necessary. A model's predictions are never accepted as the final ground truth without independent review.
 
 **Exit evidence:** dataset manifest; documented prompt protocol; scene/recording-level split; at least one checked fixture with correct masks and frame indices; license and consent records where applicable; baseline acquisition plan with no duplicate downloads; test conditions frozen for the first validation run. If data provenance is unknown, use synthetic fixtures rather than unauthorized footage. Do not invent a downloadable unified biometric end-to-end dataset.
 
@@ -1543,31 +1541,31 @@ The following plan expands the compact gates in Section 23. The phase numbers ar
 
 **Discuss first:** choose accepted input formats and output timestamp convention; determine whether existing PyAV, FFmpeg and Python packages are sufficient. Confirm whether the first demo needs frame-accurate exports or a simple timecode view (the core always retains exact timing information).
 
-**Implementation work:** verify source metadata with ffprobe/PyAV; use rational PTS/time-base conversion and retain the original timestamps. Test constant and variable frame rates, offsets, missing PTS handling, corrupt/truncated media, and unsupported codecs. Preserve source frame identity across overlays and exports. Do not keep all decoded frames in memory. Build the evaluator using hand-constructed non-human object examples: all-negative, perfect match, one miss, one false positive, uncertain/unprocessed observations, empty masks, and time interval edge cases. Define zero-denominator behavior explicitly. Keep video decoding correctness separate from model performance. Use pytest, NumPy and other existing packages as needed.
+**Implementation work:** verify source metadata with ffprobe/PyAV; use rational PTS/time-base conversion and retain the original timestamps. Test constant and variable frame rates, offsets, missing PTS handling, corrupt/truncated media, and unsupported codecs. Preserve source frame identity across overlays and exports. Do not keep all decoded frames in memory. Build the evaluator using hand-constructed synthetic target examples: all-negative, perfect match, one miss, one false positive, uncertain/unprocessed observations, empty masks, and time interval edge cases. Define zero-denominator behavior explicitly. Keep video decoding correctness separate from model performance. Use pytest, NumPy and other existing packages as needed.
 
 **Exit evidence:** deterministic tests for metadata, frame mapping, timestamps and metrics; validated input/output schema; sample artifacts; command to run the smallest fixture; actual test output; known failure behavior. Never advance merely because a script imports. Confirm the tests inspect expected ground truth rather than comparing a model with itself.
 
 ### 31.4 Phase 3 — Executable general-object segmentation baseline
 
-**Discuss first:** inspect the official SAM 2 repository/release notes, compatible dependencies, model checkpoint availability and licenses. Verify which checkpoint exists locally and which is feasible on the RTX 4050. The selected baseline is SAM 2.1; exact variant and configuration remain open until the controlled smoke test. No need to train a foundation model from scratch. Do not install SAM2Long, SAM 3.1 or SENTRY simply because they appeared in prior research. Review why SAM is promptable rather than a complete automatic detector, and why it cannot establish biometric identity.
+**Discuss first:** inspect the official SAM 2 repository/release notes, compatible dependencies, model checkpoint availability and licenses. The provisional baseline is SAM 2.1 Base Plus; precision and configuration remain open until a bounded Kaggle test. Checkpoints are fetched on Kaggle, not locally. No need to train a foundation model from scratch. Do not install SAM2Long, SAM 3.1 or SENTRY simply because they appeared in prior research. Review why SAM is promptable rather than a complete automatic detector, and why it cannot establish biometric identity.
 
-**Implementation work:** for a non-human object fixture, implement the model adapter described in Sections 12–14. Use official code and known safe artifacts. Run the smallest controlled object example, write source-aligned masks and provenance, inspect them visually, and calculate initial metrics. Record model revision, configuration, precision, resolution, device, runtime, peak allocated/reserved VRAM and errors. Profile actual execution before changing hardware. If the intended implementation does not fit, record the bottleneck and discuss local resource-preserving changes or authorized cloud escalation. Do not infer all-day throughput from a single short clip.
+**Implementation work:** for a MOTSynth development clip, implement the model adapter described in Sections 12–14. Use official code and known safe artifacts. Run the smallest controlled synthetic example, write source-aligned masks and provenance, inspect them visually, and calculate initial metrics. Record model revision, configuration, precision, resolution, device, runtime, peak allocated/reserved VRAM and errors. Measure actual memory rather than relying on calculations. If it does not fit, record the bottleneck and discuss offloading, chunking, a smaller variant or other compute. Do not infer all-day throughput from a single short clip.
 
-**Exit evidence:** one reproducible baseline run with saved predictions, correct source-frame mapping, visual verification on the test fixture, baseline metrics and a real local resource profile (or explicitly blocked on unavailable local hardware). Do not claim model availability just because a paper links a repo; inspect actual runnable code and weights.
+**Exit evidence:** one reproducible baseline run with saved predictions, correct source-frame mapping, visual verification on the test fixture, baseline metrics and a real local resource profile (or explicitly blocked). Do not claim model availability just because a paper links a repo; inspect actual runnable code and weights.
 
-### 31.5 Phase 4 — Integrated controlled video retrieval
+### 31.5 Phase 4 — Manually prompted retrospective workflow
 
-**Discuss first:** confirm the exact interface for a reference non-human object or a manually selected instance within authorized footage. The scope does not accept a human portrait as an automated video search query. Discuss which demonstration cases matter: earlier/later visibility, partial occlusion, missing information, ambiguous object appearance and absence. Verify the selected object protocol is actually supported by the baseline. Avoid adding an unrelated research model.
+**Discuss first:** confirm the exact interface for manually selecting a synthetic or non-human instance within authorized footage. The scope does not accept a human portrait as an automated video search query. Discuss which demonstration cases matter: earlier/later visibility, partial occlusion, missing information, ambiguous object appearance and absence. Verify the selected object protocol is actually supported by the baseline. Avoid adding an unrelated research model.
 
-**Implementation work:** connect the supported reference selection, media reader, object segmentation, result normalization, timestamp report and evaluator into one runnable workflow. The retrospective demonstration uses non-human props/synthetic objects; for controlled human-subject visual demonstrations, use an operator-selected anonymous instance and do not derive identity. No facial verification scores, embeddings, real-person labels or other biometric outputs enter the video pipeline. Return masks only where supported, and explicitly account for missing, uncertain and unprocessed observations. The reference frame supplied to the model is not an independently recovered prediction; distinguish it in metrics. For any synthetic object-only reference recognition feature beyond the manual prompt, verify the actual requirement and discuss the non-biometric approach before implementation. No need to invent a body-hash or person-ID lookup system.
+**Implementation work:** connect manual target selection, media reader, object segmentation, result normalization, timestamp report and evaluator into one runnable workflow. The retrospective demonstration uses non-human props/synthetic objects; for controlled human-subject visual demonstrations, use an operator-selected anonymous instance and do not derive identity. No facial verification scores, embeddings, real-person labels or other biometric outputs enter the video pipeline. Return masks only where supported, and explicitly account for missing, uncertain and unprocessed observations. The reference frame supplied to the model is not an independently recovered prediction; distinguish it in metrics. No automatic reference matching is part of this phase; adding any would need a new decision. No need to invent a body-hash or person-ID lookup system.
 
-**Exit evidence:** one non-human-object example runs through the entire supported workflow from input to playable overlays, earlier/later timestamps, prediction files and evaluator results. Include a target-absent or invalid-reference test and demonstrate explicit unknown/abstain behavior rather than false certainty. Verify the face study is isolated and cannot automatically seed video tracks. Explain clearly which parts of the original professor assignment this demonstrates and which remain unfulfilled.
+**Exit evidence:** one synthetic example runs through the entire supported workflow from input to playable overlays, earlier/later timestamps, prediction files and evaluator results. Include a target-absent or invalid-reference test and demonstrate explicit unknown/abstain behavior rather than false certainty. Verify the face study is isolated and cannot automatically seed video tracks. Explain clearly which parts of the original professor assignment this demonstrates and which remain unfulfilled.
 
 ### 31.6 Phase 5 — Validation, error analysis and hardware profiling
 
 **Discuss first:** select the predeclared validation scenes and metrics; agree on the good/stretch targets already proposed and what evidence would justify further work. Do not begin a sprawling leaderboard comparison. Discuss whether the baseline actually addresses the observed failure before introducing another model.
 
-**Implementation work:** measure frame precision, recall, F1, mask IoU/J&F as appropriate, earlier/later subset performance, unknown rate, coverage and source timestamp accuracy; use HOTA/IDF1 only when the actual anonymous multi-object evaluation has corresponding ground truth and evaluator protocol. Report macro and micro results, sample counts and failure types. Run a short-duration resource test, then a longer controlled object clip if feasible; record end-to-end wall time rather than just model forward time. Verify allocation, disk footprint and cleanup. Test representative difficult scenes, not only the best demonstration. A fully occluded object cannot be visually segmented as if it were visible. A bad annotation is a ground-truth problem, not necessarily model failure.
+**Implementation work:** measure frame precision, recall, F1, mask IoU/J&F as appropriate, earlier/later subset performance, unknown rate, coverage and source timestamp accuracy; use HOTA/IDF1 only when the actual anonymous multi-object evaluation has corresponding ground truth and evaluator protocol. Report macro and micro results, sample counts and failure types. Run a short-duration resource test, then a longer controlled synthetic clip if feasible; record end-to-end wall time rather than just model forward time. Verify allocation, disk footprint and cleanup. Test representative difficult scenes, not only the best demonstration. A fully occluded object cannot be visually segmented as if it were visible. A bad annotation is a ground-truth problem, not necessarily model failure.
 
 **Exit evidence:** a quantitative validation report, error catalogue with example source frames, hardware profile, and an explicit decision either to accept baseline or propose one justified improvement. Record which benchmark numbers remain literature context only. Do not imply a high component score establishes complete person-search performance.
 
@@ -1577,7 +1575,7 @@ The following plan expands the compact gates in Section 23. The phase numbers ar
 
 **Implementation work within this bounded experiment:** document the model family, provenance, input quality limitations, independent labels, match/non-match/inconclusive reporting and the evaluation methodology. The participant initiates the authorized comparison of two images; the experiment does not query videos, enumerate candidate identities, output trajectories, or persist a reusable biometric identity index. Keep experiment artifacts and metadata separate from video artifacts. Report measured verification errors and abstention using the ground-truth protocol; avoid calibrated identity claims when calibration is unvalidated. Record any inability to obtain consent, appropriate model rights, or sufficient independent test data. Do not portray this study as automatic end-to-end person retrieval.
 
-**Exit evidence:** authorized and appropriately labelled test protocol, recorded exact model provenance if used, actual standalone result table, coverage, error counts and limitations; deletion/retention checks. If approvals or data are unavailable, mark the optional study blocked and continue the main controlled object prototype. There is no honest basis for a guaranteed face verification result or external-video search number.
+**Exit evidence:** authorized and appropriately labelled test protocol, recorded exact model provenance if used, actual standalone result table, coverage, error counts and limitations; deletion/retention checks. If approvals or data are unavailable, mark the optional study blocked and continue the main controlled synthetic prototype. There is no honest basis for a guaranteed face verification result or external-video search number.
 
 ### 31.8 Phase 7 — Conditional improvements or training
 
@@ -1599,7 +1597,7 @@ The following plan expands the compact gates in Section 23. The phase numbers ar
 
 **Discuss first:** decide whether the professor needs a local browser UI, a notebook/CLI demonstration or both. The user prefers Next.js and FastAPI and has full-stack experience; do not let unnecessary UI polish crowd out experimental evidence. PostgreSQL is optional initially, Redis/Celery only if a demonstrated job-management requirement appears. No Django requirement. Do not download frontend dependencies before verifying existing Node/package-manager environment and lockfiles.
 
-**Implementation work:** expose the supported controlled-object workflow through a local FastAPI service or command line. Build a Next.js presentation showing authorized footage, manual/synthetic-object reference selection, source-aligned masks, frame/timecode navigation, processing state, uncertain regions, result exports and actual metric provenance. Ensure error paths and cancellation are clear. Restrict input modes to the agreed non-biometric/controlled scope; do not add arbitrary person-portrait upload-to-video search. If the optional independent verification experiment is shown, present its results as a separate report without a shared search function. Preserve original data separately from overlays; do not overwrite evidence. Use local result files initially and only add a database if persistence requirements justify it. Apply bounded file sizes, input validation, safe filenames, local-only access unless explicitly approved, and deletion controls.
+**Implementation work:** expose the supported controlled-object workflow through a local FastAPI service or command line. Build a Next.js presentation showing authorized footage, manual/synthetic-target reference selection, source-aligned masks, frame/timecode navigation, processing state, uncertain regions, result exports and actual metric provenance. Ensure error paths and cancellation are clear. Restrict input modes to the agreed non-biometric/controlled scope; do not add arbitrary person-portrait upload-to-video search. If the optional independent verification experiment is shown, present its results as a separate report without a shared search function. Preserve original data separately from overlays; do not overwrite evidence. Use local result files initially and only add a database if persistence requirements justify it. Apply bounded file sizes, input validation, safe filenames, local-only access unless explicitly approved, and deletion controls.
 
 **Exit evidence:** real end-to-end supported workflow through the interface (not a mock), correct playback at sampled timestamps, successful artifact export, clear abstention/unknown behavior and no unsupported functionality. Demonstrate at least one failure path and ensure actual results, not illustrative numbers, populate the UI.
 
@@ -1609,7 +1607,7 @@ The following plan expands the compact gates in Section 23. The phase numbers ar
 
 **Implementation work:** package the repository with setup instructions, pinned environments, data/weight acquisition instructions with reuse-first checks, model and license provenance, run manifests, evaluation tables, failure examples and limitations. Do not redistribute data/checkpoints without rights. Provide a short reproducible demonstration and one previously unseen supported recording. Retain an evidence-backed project summary that distinguishes the published literature from our measured results. Check that another developer can reproduce the smallest example. Remove secrets and unapproved personal data. Document any optional phase not completed. Include an explicit final quality-versus-resource trade-off report.
 
-**Exit evidence / definition of finished:** all essential phases passed or clearly listed as blocked; one supported controlled object reference-to-video-to-mask-and-timestamp workflow reproducibly runs; test outputs and metric arithmetic are independently verifiable; actual laptop or approved cloud profile recorded; uncertainty/failure behavior is visible; optional study results disclosed separately if completed; supervisor receives a candid scope statement, not a promise of unimplemented biometric functionality. Finish at this point rather than introducing new objectives. If the deadline arrives early, submit an honest partial result and list unmet gates, instead of claiming completion.
+**Exit evidence / definition of finished:** all essential phases passed or clearly listed as blocked; one supported controlled synthetic reference-to-video-to-mask-and-timestamp workflow reproducibly runs; test outputs and metric arithmetic are independently verifiable; actual laptop or approved cloud profile recorded; uncertainty/failure behavior is visible; optional study results disclosed separately if completed; supervisor receives a candid scope statement, not a promise of unimplemented biometric functionality. Finish at this point rather than introducing new objectives. If the deadline arrives early, submit an honest partial result and list unmet gates, instead of claiming completion.
 
 ## 32. Independent facial verification and abstention research
 
@@ -1677,7 +1675,7 @@ A solution proposal is not a tested solution. This register records the disposit
 | ID | Issue | Why it matters | Disposition | Evidence required |
 |---|---|---|---|---|
 | L01 | Original biometric integration missing | Core requirement mismatch | Outside executable scope; disclose explicitly | Supervisor understands distinction |
-| L02 | No unified biometric dataset | Separate datasets cannot validate the original end-to-end task | Controlled object-only integrated benchmark + separate verification study | Independent reports, no conflated claims |
+| L02 | No unified biometric dataset | Separate datasets cannot validate the original end-to-end task | controlled synthetic-only integrated benchmark + separate verification study | Independent reports, no conflated claims |
 | L03 | ArcFace not a unique model | Network, weights and license are unresolved | Separate Phase 6 discovery or explicit skip | Provenance and scope record |
 | L04 | SAM mistaken for automatic person search | Prompted VOS does not establish identities or discover every subject automatically | Use supported selected-object prompt protocol | Working controlled baseline and documented inputs |
 | L05 | Tracking ID switches | Correct masks can be associated with wrong objects | Measure anonymous tracking consistency where annotations support it | ID metrics, error examples |
@@ -1689,7 +1687,7 @@ A solution proposal is not a tested solution. This register records the disposit
 | L11 | Ground truth generated by same model | Circular evaluation | Independent simulator or reviewed annotations | Provenance and annotation checks |
 | L12 | Data leakage | Adjacent frames can inflate test performance | Independent scene/recording splits; freeze final test | Split audit and manifests |
 | L13 | Wrong timestamp arithmetic | Nominal FPS may not equal PTS | Preserve rational timestamps, test VFR and offsets | Media unit/integration tests |
-| L14 | GPU out of memory | RTX 4050 has limited dedicated memory | Profile real device, reasonable reversible resource optimizations, cloud only if needed | VRAM and runtime report, approved exception if any |
+| L14 | GPU out of memory | A T4 has 15 GiB and the standard video loader holds all frames | Offload and chunk, measure, smaller variant or other compute only if needed | Measured VRAM, RAM and runtime |
 | L15 | SSD fills up | 512 GB is total, not available storage | Reuse-first inventory, preflight, bounded scratch, approved cleanup | Measured free space and ledger |
 | L16 | Duplicate packages/datasets/checkpoints | Wastes storage and network; may disrupt prior work | Mandatory read-only check before downloads | Resource ledger with reuse decisions |
 | L17 | Overengineering | Deadline and professor's ML focus | Core ML and evidence first, minimum UI | Working CLI before frontend |
@@ -1711,7 +1709,7 @@ A solution proposal is not a tested solution. This register records the disposit
 | Python | Core ML language | Selected; check existing interpreter before installing |
 | PyTorch | Neural inference and optional training | Selected; existing CUDA-compatible environment preferred |
 | NVIDIA CUDA | GPU acceleration | Selected subject to local smoke test; no blind toolkit reinstall |
-| SAM 2.1 | General-object promptable video segmentation baseline | Selected baseline, variant pending local validation |
+| SAM 2.1 | Promptable video segmentation baseline | Base Plus provisionally, pending Kaggle compatibility and resource test |
 | SAM2Long | General-object long-video segmentation research | Candidate only, not a dependency |
 | SAM 3.1 | Newer foundation model research | Candidate, verify upstream existence/revision/license and task fit |
 | SENTRY | Long-video research lead | Candidate, do not treat author benchmark as project result |
@@ -1730,7 +1728,7 @@ A solution proposal is not a tested solution. This register records the disposit
 | Local file results | Initial storage | Preferred over premature database setup |
 | PostgreSQL | Optional persistent experiment metadata | Introduce only if needed; no biometric identity store |
 | Redis / Celery | Optional job management | Conditional, not a mandatory initial install |
-| Cloud GPU | Secondary compute | Conditional on measured local limitations and explicit approval |
+| Kaggle GPU | Primary model compute | Each push or run needs explicit approval |
 | Django | None | Not selected; appeared accidentally in a voice transcript |
 | LLM API | None for core ML | Not required to understand frames, masks or timestamps |
 | GRU/LSTM/DQN | Historical alternatives | Not required, no evidence a custom recurrent/RL architecture is necessary |
@@ -1741,12 +1739,14 @@ The main object pipeline needs a paired reference protocol, ground-truth visible
 
 | Source | Initial disposition | What it proves / does not prove |
 |---|---|---|
-| Kubric / MOVi | Primary generated non-human-object fixtures | Exact simulator masks and object labels; realism and long duration require separate validation |
+| MOTSynth | **Primary dataset** | Synthetic pedestrian masks and track IDs; does not prove real-world or hour-long performance, or any recognition ability |
+| Kubric / MOVi | Only if a non-human gap requires it | Exact simulator masks; short generated scenes |
 | DAVIS 2017 | Initial standardized segmentation test where permitted | Mask quality under official prompt protocol; not biometric identity search |
 | LVOS v2 | Long-duration object-segmentation test | Long-video masks under official task; not necessarily one-hour scenes or external reference recognition |
 | MOSE v2 | Difficult object-segmentation validation candidate | Occlusion and scene complexity; verify license, split, format and size first |
 | SA-V | Conditional general-object training resource | Large-scale segmentation data; beware pretraining overlap and download size |
-| Custom props | Controlled independent recorded scenes | Real codec/lighting and ground truth if annotated; not public CCTV |
+| Custom props | Not used | No new recordings |
+| PersonPath22 | Not used for anything identity-related | Its license page asks users not to identify people or generate biometric information |
 | Participant image pairs | Separate optional facial verification study | Authorized same/different pair correctness; not a linked video or trajectory dataset |
 | Historical person-search/MOT datasets | Literature context | Do not acquire them to enable biometric identity-to-trajectory search |
 
@@ -1756,15 +1756,15 @@ MOSE v2 was added to the shortlist after Version 1: https://mose.video/ and http
 
 | Requirement | Prototype status | Test or evidence artifact |
 |---|---|---|
-| Original external human photograph search in video | Not implemented in scoped prototype | Disclose as gap; do not claim completion |
-| Original automated identity-to-body linkage | Not implemented in scoped prototype | No automatic join between face study and tracks |
-| Non-human/synthetic reference-based or in-video selection | Required | Supported input fixture and valid prompt |
+| Original external human photograph search in video | **Compulsory, unmet** | Disclose as gap; do not claim completion |
+| Original automated identity-to-body linkage | **Compulsory, unmet** | No automatic join between face study and tracks |
+| Manual in-video selection of a synthetic or non-human target | Required for component testing; not a portrait query | Valid prompt record |
 | Earlier and later object appearances | Required | Source-aligned predictions, earlier/later subset report |
 | Pixel-level visible masks | Required | Ground-truth IoU/J&F on appropriate benchmark |
 | Correct timecodes | Required | PTS tests and playback checks |
 | Unknown/abstain rather than guessing | Required | Status tests and coverage/false-positive report |
 | Independent two-image facial verification | Optional, separate | Consent and measured FMR/FNMR/coverage if completed |
-| Local-first computation | Required | Real environment inventory, resource profile and escalation record |
+| Kaggle-first computation | Required | Environment record, measured resource profile and quota ledger |
 | No unnecessary downloads | Required | Reuse ledger and preflight |
 | Actual strong measured results | Required evidence, not predetermined number | Held-out result files, failure examples, reproducible commands |
 | Deadline-aware build | Required | Agreed deadline, phase ledger and minimal working demo |
@@ -1775,25 +1775,13 @@ MOSE v2 was added to the shortlist after Version 1: https://mose.video/ and http
 
 The user wants industry-grade numbers and an impressive professor demonstration. No project-specific result has been measured. Published mAP, HOTA, IDF1, J&F and FPS refer to different research tasks and experimental protocols. They must not be combined, averaged, or described as end-to-end accuracy. For example, a first-frame mask supplied by a VOS benchmark solves target initialization for that benchmark. Its score cannot establish that a model can find the correct subject from a separate portrait. Earlier discussions included a selected 2018 person-search number of 62.27 mAP and a reported 2020 number of 69.08 mAP under a per-movie protocol; these are historical literature leads, not a directly comparable leaderboard or a prediction for this project. Verify original protocols before citing exact figures. Likewise, previous headline results of 75.8 HOTA or 87 J&F were reported in different contexts and must not be presented as expected product accuracy. Some exact claims are unverified or inconsistent across earlier answers. Sections 5–8 and 27 preserve their evidence status. The safest truthful statement is that we have selected a runnable starting point for controlled experiments, and the final performance will be determined by actual measurement.
 
-### 34.2 Acceptance ambitions and interpretation
+### 34.2 Targets
 
-| Metric | Good ambition | Stretch ambition | Scope/notes |
-|---|---:|---:|---|
-| Frame-level precision | 95% | 99% | Controlled non-human-object retrieval, only with recall and coverage |
-| Frame-level recall | 90% | 97% | All independently labelled eligible visible target frames |
-| Frame F1 | 92.4% | 98.0% | Rounded harmonic mean of the above targets |
-| Mask IoU | 80% | 90%+ | Later-discussion planning target, not a universal standard or established forecast; report averaging protocol |
-| Anonymous IDF1 | 85% | 95%+ | Only if actual multi-object anonymous evaluation supports metric |
-| Timestamp alignment | Within 1 second | Within 1 source frame | Distinguish mapping accuracy from event localization |
-| Throughput | Measure actual | 30 FPS if practical | No stated real-time requirement; end-to-end wall time |
-| Coverage | Report actual | Every eligible frame accounted for | Unknown and unprocessed are not correct exclusions |
-| Standalone facial verification | No defensible numeric target yet | Report actual errors and coverage | Separate study, not combined with tracking |
-
-The mask IoU and IDF1 ambitions were added during the later audit; they are conditional, not mandatory pass criteria on every benchmark. Do not tune the final test until it matches a target. An honest result lower than a stretch ambition is scientifically preferable to an artificially inflated result. Set final acceptance requirements with the professor, if available, before evaluating the held-out data. In particular, do not make '99% confidence' a design requirement without an empirical calibration protocol.
+The only target table is in Section 20.2. Do not tune on the final test to reach a target, and do not make a confidence level such as 99% a requirement without a calibration protocol.
 
 ### 34.3 Worked synthetic object example
 
-Suppose a test video has 100 independently labelled eligible frames. The non-human target is visible in 80. The system returns 78 positive observations, of which 77 are correct. There are 3 missed positives and 19 correct exclusions. Precision is 77/78 = 98.72%, recall is 77/80 = 96.25%, and F1 is 154/158 = 97.47%. These are illustrative numbers, not a model run. If 3 positive frames are instead declared uncertain, the evaluation must report how abstentions are counted under the predeclared protocol, not silently remove them to inflate recall. Mask overlap is a separate measurement: if the prediction contains 980 pixels, truth contains 1,000 and their intersection is 950, IoU is 950/(980+1000−950) = 92.23%. Frame retrieval can be right while the mask is wrong; the result package needs both.
+Suppose every returned mask below also meets the IoU match rule. A test video has 100 independently labelled eligible frames. The non-human target is visible in 80. The system returns 78 positive observations, of which 77 are correct. There are 3 missed positives and 19 correct exclusions. Precision is 77/78 = 98.72%, recall is 77/80 = 96.25%, and F1 is 154/158 = 97.47%. These are illustrative numbers, not a model run. If 3 positive frames are instead declared uncertain, the evaluation must report how abstentions are counted under the predeclared protocol, not silently remove them to inflate recall. Mask overlap is a separate measurement: if the prediction contains 980 pixels, truth contains 1,000 and their intersection is 950, IoU is 950/(980+1000−950) = 92.23%. A mask below IoU 0.5 would not count as retrieved at all; the result package reports both counts and mean IoU.
 
 A trivial always-absent system on a recording with 100 positive and 9,900 negative frames achieves 99% simple accuracy but zero positive recall. This is why raw overall frame accuracy is not the main outcome. Define all zero-denominator cases in the evaluator, use counts and labels that allow independent recomputation, and distinguish an unprocessed recording from a valid target-absent result. Report frame-level uncertainty and clip-level completion. For the standalone verification experiment, use separate confusion counts and coverage; do not average its score with a segmentation score.
 
@@ -1909,13 +1897,11 @@ For each material new finding, save the source title, authors/organization, URL,
 
 ### 35.5 Start instructions
 
-The following prompt is included for convenience. It is not a substitute for reading the entire specification:
+> Read `docs/MASTER_SPEC.md` (Version 2.5), `docs/requirements.md`, `docs/evaluation-protocol.md` and `docs/phase-ledger.md`. State the compulsory requirements that are unmet before anything else. Verify claims that the current phase depends on. Work phase by phase: present objective, approach, blockers, resources and acceptance criteria, and wait for approval. Kaggle runs the models; keep the laptop lightweight. Ask before significant downloads, installations, notebook pushes or GPU runs. Report measured results only.
 
-> Read MASTER_RESEARCH_AND_IMPLEMENTATION_SPEC_V2_3.md completely, especially Sections 37–38 for the current plan and Section 36 before any Kaggle operation. This is the project research and engineering handover. It includes historical findings, selected baselines, uncertain claims, scope limitations, a local-first resource policy, and mandatory phase-by-phase discussion and acceptance criteria. Do not blindly trust it: independently verify any claim, dependency, checkpoint, benchmark, license or dataset that is important to the current phase; record corrections and discuss material changes before acting. My laptop has an RTX 4050 with nominal 6 GB VRAM, 24 GB RAM, Intel Core i7 and a 512 GB SSD. I have previously done ML projects and may already have Python, PyTorch, CUDA and other packages, model weights and datasets. Before downloading or installing anything, inspect my existing environment and caches, verify compatibility and available storage, reuse existing compatible resources and download only what is missing. Do not damage other project environments or delete shared caches. Obtain approval before major environment changes, large downloads, training commitments, external transfers or cloud spend. Accuracy and scientifically valid evidence matter more than blindly staying local, but cloud is second priority and requires a demonstrated bottleneck. The official Kaggle CLI is already configured according to the owner; An earlier audit reports downloading and inspecting the private notebook shreyassingh26/notebook5f9072987f. It contains environment checks only. The owner verified dual T4 GPUs (15 GiB each), 31.35 GiB RAM, 19.50 GiB free working disk and 30 weekly quota hours. Reuse the existing local copy, confirm CLI version and remaining quota, follow Section 36, and ask before every push, even save-only. Never launch a GPU job without explicit approval of the permitted synthetic/non-human workload, inputs, timeout and resource budget; keep the independent verification study local. Do not require MCP or install additional tools unless justified. Begin with Phase 0 only: discuss the scope, confirm any genuinely unresolved deadline/training requirement, inventory the actual local machine and produce the reuse ledger and smoke-test plan. Then proceed phase by phase after discussing unresolved discoveries and acceptance criteria. Build the specified integrated non-biometric controlled video retrieval/segmentation workflow and, only if separately authorized and feasible, the independent two-image verification study; do not connect facial identities to video trajectories or implement arbitrary public biometric surveillance. Report the distinction from the professor's original assignment accurately. Do not invent results, claim unverified performance or turn this into an unnecessary comparative study. End each phase with tested artifacts, actual measurements and a clear blocker/next-phase report.
+### 35.6 Note to the owner
 
-### 35.6 Final note to the owner
-
-This handover contains a detailed plan, not a trained model, completed application or guarantee of performance. The exact submission deadline, actual local free storage, local installed versions and local runtime availability remain unverified. Kaggle smoke-test facts are documented in Section 36; current quota balance, selected model compatibility, actual project performance and checkpoint persistence remain to be verified. The exact independent facial verification checkpoint, study authorization, and measured outcomes remain open. The original biometric identity-to-trajectory integration is not included. These are material caveats to communicate rather than conceal. The key design choices—segmentation, retrospective analysis in controlled footage, independent evaluation, explicit uncertainty, local reuse-first computation, and phase-gated execution—are ready to guide a bounded implementation. The implementation implementer should now stop theorizing about every possible architecture and start with the verified environment and smallest reproducible controlled experiment.
+This is a plan, not a trained model or application. The deadline, any training requirement and the professor's view of a partial deliverable are open. The compulsory portrait recognition and identity association requirements are unmet.
 
 ---
 
