@@ -1,0 +1,66 @@
+﻿[{"stream_name":"stderr","time":6.677692582,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.677749768,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.677756376,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.677760054,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.238311382,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.238368535,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.238374615,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.238379018,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.865322562,"data":"hello world\n"}
+,{"stream_name":"stdout","time":9.934332656,"data":"Tue Dec  8 12:55:37 2026       \r\n"}
+,{"stream_name":"stdout","time":9.934365319,"data":"+-----------------------------------------------------------------------------------------+\r\n"}
+,{"stream_name":"stdout","time":9.934371043,"data":"| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |\r\n"}
+,{"stream_name":"stdout","time":9.934374715,"data":"+-----------------------------------------+------------------------+----------------------+\r\n"}
+,{"stream_name":"stdout","time":9.934378713,"data":"| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\r\n"}
+,{"stream_name":"stdout","time":9.934382709,"data":"| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\r\n"}
+,{"stream_name":"stdout","time":9.934386178,"data":"|                                         |                        |               MIG M. |\r\n"}
+,{"stream_name":"stdout","time":9.934389767,"data":"|=========================================+========================+======================|\r\n"}
+,{"stream_name":"stdout","time":9.985200718,"data":"|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\r\n"}
+,{"stream_name":"stdout","time":9.985228391,"data":"| N/A   54C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\r\n"}
+,{"stream_name":"stdout","time":9.985234208,"data":"|                                         |                        |                  N/A |\r\n"}
+,{"stream_name":"stdout","time":9.985237806,"data":"+-----------------------------------------+------------------------+----------------------+\r\n"}
+,{"stream_name":"stdout","time":9.985241466,"data":"|   1  Tesla T4                       Off |   00000000:00:05.0 Off |                    0 |\r\n"}
+,{"stream_name":"stdout","time":9.985245663,"data":"| N/A   56C    P8             10W /   70W |       0MiB /  15360MiB |      0%      Default |\r\n"}
+,{"stream_name":"stdout","time":9.985248856,"data":"|                                         |                        |                  N/A |\r\n"}
+,{"stream_name":"stdout","time":9.985251983,"data":"+-----------------------------------------+------------------------+----------------------+\r\n"}
+,{"stream_name":"stdout","time":9.985255316,"data":"\r\n"}
+,{"stream_name":"stdout","time":9.985258672,"data":"+-----------------------------------------------------------------------------------------+\r\n"}
+,{"stream_name":"stdout","time":9.985262132,"data":"| Processes:                                                                              |\r\n"}
+,{"stream_name":"stdout","time":9.985276116,"data":"|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\r\n"}
+,{"stream_name":"stdout","time":9.985279777,"data":"|        ID   ID                                                               Usage      |\r\n"}
+,{"stream_name":"stdout","time":9.985283099,"data":"|=========================================================================================|\r\n"}
+,{"stream_name":"stdout","time":9.985286395,"data":"|  No running processes found                                                             |\r\n"}
+,{"stream_name":"stdout","time":9.985289967,"data":"+-----------------------------------------------------------------------------------------+\r\n"}
+,{"stream_name":"stdout","time":15.831497621,"data":"Python: 3.13.16\n"}
+,{"stream_name":"stdout","time":15.831527717,"data":"PyTorch: 2.11.0+cu130\n"}
+,{"stream_name":"stdout","time":15.831531857,"data":"PyTorch CUDA: 13.0\n"}
+,{"stream_name":"stdout","time":15.831535832,"data":"CUDA available: True\n"}
+,{"stream_name":"stdout","time":15.831539210999999,"data":"GPU count: 2\n"}
+,{"stream_name":"stdout","time":15.831543871000001,"data":"FFmpeg: /usr/bin/ffmpeg\n"}
+,{"stream_name":"stdout","time":15.831552014,"data":"numpy 2.1.3\n"}
+,{"stream_name":"stdout","time":15.831554748,"data":"opencv-python 4.14.0.94\n"}
+,{"stream_name":"stdout","time":15.831574065,"data":"torchvision 0.26.0+cu130\n"}
+,{"stream_name":"stdout","time":15.831578081,"data":"pandas 2.3.3\n"}
+,{"stream_name":"stdout","time":15.831581831,"data":"scikit-learn 1.6.1\n"}
+,{"stream_name":"stdout","time":16.3923043,"data":"GPU 0: Tesla T4\n"}
+,{"stream_name":"stdout","time":16.392337887,"data":"Computation successful: torch.Size([4096, 4096])\n"}
+,{"stream_name":"stdout","time":16.392342365,"data":"Time: 0.1117 seconds\n"}
+,{"stream_name":"stdout","time":16.392345845,"data":"\n"}
+,{"stream_name":"stdout","time":16.40971997,"data":"GPU 1: Tesla T4\n"}
+,{"stream_name":"stdout","time":16.409748948,"data":"Computation successful: torch.Size([4096, 4096])\n"}
+,{"stream_name":"stdout","time":16.409754087,"data":"Time: 0.0428 seconds\n"}
+,{"stream_name":"stdout","time":16.409758241,"data":"\n"}
+,{"stream_name":"stdout","time":16.420541528,"data":"Total RAM: 31.35 GB\n"}
+,{"stream_name":"stdout","time":16.420562523,"data":"Available RAM: 29.58 GB\n"}
+,{"stream_name":"stdout","time":16.42057091,"data":"Total disk: 19.52 GB\n"}
+,{"stream_name":"stdout","time":16.42058746,"data":"Available disk: 19.50 GB\n"}
+,{"stream_name":"stdout","time":16.420591446,"data":"CPU cores: 4\n"}
+,{"stream_name":"stderr","time":22.023552082,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":22.023592369,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":22.156864752,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":22.156914037,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":22.885625746,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":22.958313093,"data":"[NbConvertApp] Writing 11838 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":25.415374689,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":25.905943801,"data":"[NbConvertApp] Writing 290390 bytes to __results__.html\n"}
+]
