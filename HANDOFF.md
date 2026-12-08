@@ -4,7 +4,7 @@ Written 8 December 2026, updated at the end of Phase 1. It lets a new working se
 
 ## 1. Where things stand
 
-- **Phases 0 and 1 are done. Phase 2 has not been proposed or approved.**
+- **Phases 0 and 1 are done. The Phase 2 plan is in `docs/phase-ledger.md`, awaiting approval.**
 - Work is on branch `phase-1-splits`, pushed. `phase-0-setup` is still the default branch.
 - No model has been run, trained or evaluated. There are no results.
 - Nothing has been installed. No project GPU job has been launched. No notebook has been pushed to Kaggle.
@@ -69,7 +69,7 @@ The portrait query, automatic face recognition and identity-to-body association 
 - Splits: development 051, 144; validation 398, 518, 267, 728; test 733, 151, 497, 077; up to 3 targets each (30 targets). Do not change them by hand: `scripts/select_data.py` regenerates the manifest.
 - 14 candidate sequences were rejected for a mask ID defect (`10000` shared between people). The splits lean toward less crowded scenes.
 - Only 051 video is local. The other videos are in the three `MOTSynth_N.zip` archives named in the manifest.
-- Next is Phase 2: decoding with exact timestamps, the evaluator, and the **overlay check, which must pass before any validation run**. Present its plan and wait for approval; it needs PyAV, and no install is approved yet.
+- Next is Phase 2: decoding with exact timestamps, the evaluator, and the **overlay check, which must pass before any validation run**. Its plan is in the ledger; wait for approval. No install or download for it is approved yet.
 - The dataset server is slow; run long fetches in the background.
 
 ## 8. Commands
