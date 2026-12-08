@@ -6,6 +6,8 @@ the same resize once and returns the same float32 values one frame at a time.
 check_loader.py compares the two. torch is imported only when a frame is asked.
 """
 
+import os
+
 import numpy as np
 from PIL import Image
 
@@ -26,7 +28,13 @@ def lookup_table():
 
 class FrameStore:
     def __init__(self, count, size):
-        self.data = np.empty((count, 3, size, size), np.uint8)
+        shape = (count, 3, size, size)
+        # On a machine short of RAM the same bytes can live in a scratch file.
+        scratch = os.environ.get("FRAME_FILE")
+        if scratch:
+            self.data = np.memmap(scratch, np.uint8, "w+", shape=shape)
+        else:
+            self.data = np.empty(shape, np.uint8)
         self.size = size
         self.table = lookup_table()
         self.filled = 0

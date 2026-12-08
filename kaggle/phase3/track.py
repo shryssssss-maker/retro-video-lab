@@ -70,9 +70,9 @@ class Sam2Tracker:
         """Yield (frame, mask, scores are finite): from k forward, then backward."""
         torch = self.torch
         cast = (
-            torch.autocast("cuda", dtype=torch.float16)
-            if precision == "float16"
-            else contextlib.nullcontext()
+            contextlib.nullcontext()
+            if precision == "float32"
+            else torch.autocast("cuda", dtype=getattr(torch, precision))
         )
         with torch.inference_mode(), cast:
             state = self.predictor.init_state(
