@@ -1,13 +1,17 @@
-"""Check that one MOTSynth sequence's video, boxes and masks agree.
+"""Pass/fail annotation checks for one MOTSynth sequence (protocol rules).
 
-Standard library only. Usage: python -I check_motsynth.py SEQUENCE_DIR
-SEQUENCE_DIR holds video/<id>.mp4, mot/gt.txt and mots/gt.txt.
+Standard library only. Usage: python check_motsynth.py SEQUENCE_DIR
+SEQUENCE_DIR holds mot/gt.txt, mot/seqinfo.ini and mots/gt.txt.
+If video/<id>.mp4 is present its frame count and rate are checked too.
 """
 
 import struct
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+FRAMES, FPS, WIDTH, HEIGHT = 1800, 20, 1920, 1080
+MISSING_MASK_LIMIT = 0.001
 
 
 def decode_counts(encoded):
@@ -30,7 +34,7 @@ def decode_counts(encoded):
 
 
 def intervals(counts):
-    """Foreground [start, end) offsets in column-major order."""
+    """Foreground [start, end) offsets in column-major order, and total length."""
     position, out = 0, []
     for index, run in enumerate(counts):
         if index % 2 and run:
@@ -39,7 +43,12 @@ def intervals(counts):
     return out, position
 
 
-def bounding_box(runs, height):
+def area(runs):
+    return sum(end - start for start, end in runs)
+
+
+def bounding_box(runs, height=HEIGHT):
+    """Tight [x, y, width, height] of a non-empty mask."""
     xs, ys = [], []
     for start, end in runs:
         first, last = start // height, (end - 1) // height
@@ -48,25 +57,28 @@ def bounding_box(runs, height):
             ys += (start % height, (end - 1) % height)
         else:
             ys += (0, height - 1)
-    return min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1
+    return [min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1]
 
 
-def box_iou(a, b):
-    width = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
-    height = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
-    inter = max(width, 0) * max(height, 0)
-    return inter / (a[2] * a[3] + b[2] * b[3] - inter)
+def read_seqinfo(text):
+    return dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
 
 
-def overlap(a, b):
-    i = j = total = 0
-    while i < len(a) and j < len(b):
-        total += max(0, min(a[i][1], b[j][1]) - max(a[i][0], b[j][0]))
-        if a[i][1] < b[j][1]:
-            i += 1
-        else:
-            j += 1
-    return total
+def load(root):
+    """Return (seqinfo, boxes{(frame, id): visibility}, masks{frame: {id: runs}}, bad_sizes)."""
+    info = read_seqinfo((root / "mot" / "seqinfo.ini").read_text())
+    boxes = {}
+    for line in (root / "mot" / "gt.txt").read_text().splitlines():
+        f = line.split(",")
+        boxes[int(f[0]), int(f[1])] = float(f[8])
+    masks, bad_sizes = defaultdict(dict), 0
+    for line in (root / "mots" / "gt.txt").read_text().splitlines():
+        frame, obj, _, height, width, rle = line.split(" ", 5)
+        runs, length = intervals(decode_counts(rle))
+        if (int(height), int(width)) != (HEIGHT, WIDTH) or length != HEIGHT * WIDTH:
+            bad_sizes += 1
+        masks[int(frame)][int(obj)] = runs
+    return info, boxes, masks, bad_sizes
 
 
 def mp4_video_samples(path):
@@ -108,74 +120,61 @@ def mp4_video_samples(path):
     raise ValueError("no video track")
 
 
+def frame_has_shared_pixel(masks):
+    spans = sorted(span for runs in masks for span in runs)
+    reach = 0
+    for start, end in spans:
+        if start < reach:
+            return True
+        reach = end
+    return False
+
+
+def check(root):
+    """Return (list of failed rules, statistics, loaded data)."""
+    info, boxes, masks, bad_sizes = load(root)
+    failures = []
+    wanted = {"seqLength": FRAMES, "frameRate": FPS, "imWidth": WIDTH, "imHeight": HEIGHT}
+    if any(int(info.get(key, -1)) != value for key, value in wanted.items()):
+        failures.append("format")
+    frames = [f for f, _ in boxes] + list(masks)
+    if not frames or min(frames) < 1 or max(frames) > FRAMES:
+        failures.append("frame_range")
+    if bad_sizes:
+        failures.append("mask_size")
+    mask_keys = {(f, obj % 1000) for f, objs in masks.items() for obj in objs}
+    unlinked = len(mask_keys - boxes.keys())
+    if unlinked:
+        failures.append("id_link")
+    shared = sum(frame_has_shared_pixel(objs.values()) for objs in masks.values())
+    if shared:
+        failures.append("visible_only")
+    visible_boxes = [key for key, visibility in boxes.items() if visibility > 0]
+    missing = sum(key not in mask_keys for key in visible_boxes)
+    if missing > MISSING_MASK_LIMIT * len(visible_boxes):
+        failures.append("missing_masks")
+    video = list((root / "video").glob("*.mp4"))
+    if video:
+        count, durations, timescale = mp4_video_samples(video[0])
+        if count != FRAMES or durations != {timescale // FPS}:
+            failures.append("video")
+    stats = {
+        "box_rows": len(boxes),
+        "mask_rows": sum(map(len, masks.values())),
+        "unlinked_masks": unlinked,
+        "frames_with_shared_pixels": shared,
+        "visible_boxes": len(visible_boxes),
+        "visible_boxes_without_mask": missing,
+    }
+    return failures, stats, (info, boxes, masks)
+
+
 def main():
-    root = Path(sys.argv[1])
-    (video,) = (root / "video").glob("*.mp4")
-    count, durations, timescale = mp4_video_samples(video)
-    print(f"video: samples={count} durations={durations} timescale={timescale}")
-
-    boxes = {}
-    for line in (root / "mot" / "gt.txt").read_text().splitlines():
-        f = line.split(",")
-        boxes[int(f[0]), int(f[1])] = (tuple(map(float, f[2:6])), float(f[8]))
-    masks = defaultdict(dict)
-    classes = set()
-    for line in (root / "mots" / "gt.txt").read_text().splitlines():
-        frame, obj, cls, height, width, rle = line.split(" ", 5)
-        runs, length = intervals(decode_counts(rle))
-        assert length == int(height) * int(width), "RLE length differs from image size"
-        classes.add(int(cls))
-        masks[int(frame)][int(obj)] = (runs, int(height))
-
-    for name, keys in (
-        ("boxes", list(boxes)),
-        ("masks", [(f, o) for f, objs in masks.items() for o in objs]),
-    ):
-        frames = [f for f, _ in keys]
-        ids = {o for _, o in keys}
-        print(
-            f"{name}: rows={len(keys)} frames={min(frames)}..{max(frames)} "
-            f"tracks={len(ids)} ids={min(ids)}..{max(ids)}"
-        )
-    print(f"mask classes: {classes}")
-
-    matched = unmatched = 0
-    ious = []
-    by_visibility = defaultdict(list)
-    for frame, objs in masks.items():
-        for obj, (runs, height) in objs.items():
-            key = (frame, obj % 1000)
-            if key not in boxes or not runs:
-                unmatched += 1
-                continue
-            matched += 1
-            box, visibility = boxes[key]
-            ious.append(box_iou(bounding_box(runs, height), box))
-            area = sum(e - s for s, e in runs)
-            band = "low" if visibility < 0.34 else "mid" if visibility < 0.67 else "high"
-            by_visibility[band].append(area / (box[2] * box[3]))
-    ious.sort()
-    print(f"id mapping mots_id % 1000: matched={matched} unmatched={unmatched}")
-    print(
-        f"mask-box vs MOT box IoU: median={ious[len(ious) // 2]:.3f} "
-        f"p10={ious[len(ious) // 10]:.3f}"
-    )
-    for band in ("low", "mid", "high"):
-        values = by_visibility[band]
-        if values:
-            print(
-                f"visibility {band}: n={len(values)} "
-                f"mean mask area / box area={sum(values) / len(values):.3f}"
-            )
-
-    pairs = overlapping = 0
-    for frame in sorted(masks)[::50]:
-        items = [runs for runs, _ in masks[frame].values()]
-        for i, a in enumerate(items):
-            for b in items[i + 1 :]:
-                pairs += 1
-                overlapping += overlap(a, b) > 0
-    print(f"mask pairs sharing pixels (every 50th frame): {overlapping}/{pairs}")
+    failures, stats, _ = check(Path(sys.argv[1]))
+    for key, value in stats.items():
+        print(f"{key}={value}")
+    print("PASS" if not failures else f"FAIL: {', '.join(failures)}")
+    sys.exit(1 if failures else 0)
 
 
 if __name__ == "__main__":
