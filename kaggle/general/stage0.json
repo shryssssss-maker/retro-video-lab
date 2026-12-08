@@ -1,0 +1,6 @@
+{
+  "part": "development",
+  "sets": ["davis", "lvos"],
+  "lanes": [["sam2_large"], ["sam2_bplus", "official"]],
+  "limit": 4800
+}
