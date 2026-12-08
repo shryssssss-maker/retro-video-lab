@@ -1,6 +1,18 @@
 # Evaluation protocol (segmentation component)
 
-**Version:** 1.0, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
+**Version:** 1.1, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
+
+## Changes in 1.1
+
+Selection rules, thresholds and splits are unchanged. `manifests/segmentation-v1.json` was not regenerated and still records 1.0.
+
+| Change | Reason |
+|---|---|
+| Prediction file format defined | Fixed before any model exists, so it cannot be shaped around a result |
+| Scoring written as exact formulas | 1.0 left room for two implementations to differ (threshold comparison, rate denominators, averaging) |
+| Appearance runs defined | 1.0 asked for boundary error without saying how runs are formed or paired |
+| Two predicted-run measures, not one | Runs built only from correct frames always lie inside true runs, so they cannot show an appearance reported early or where there is none |
+| Evaluator rejects inconsistent input | Silently filling a missing frame would change scores |
 
 ## What this measures
 
@@ -25,11 +37,11 @@ The eligibility rule favours subjects that are large enough to mark and present 
 | `ignore` | 0 < area < `A_min` |
 | `absent` | No target mask |
 
-`ignore` frames and frame `k` are excluded from all scores. Their counts are reported.
+`ignore` frames and frame `k` are excluded from all scores. Their counts are reported. The remaining frames are the **scored frames**.
 
 ## Scoring a frame
 
-`IoU` is between the predicted mask and the **target's** mask. Threshold `T` = 0.5.
+`IoU = |P ∩ G| / |P ∪ G|` between the predicted mask `P` and the **target's** mask `G`, in pixels. With no predicted mask it is 0. Threshold `T` = 0.5. "IoU ≥ T" is tested in integers (`2·|P ∩ G| ≥ |P ∪ G|`; at 0.75, `4·|P ∩ G| ≥ 3·|P ∪ G|`), so a value exactly on the threshold counts.
 
 | Ground truth | Prediction | Counted as |
 |---|---|---|
@@ -42,22 +54,71 @@ The eligibility rule favours subjects that are large enough to mark and present 
 
 A mask on the wrong subject can therefore never be a correct retrieval.
 
-**Wrong-subject frames:** a predicted mask with IoU < T against the target and IoU ≥ T against another track. Reported as its own count and rate, inside the FP total.
+**Wrong-subject frames:** a scored frame with a predicted mask that has IoU < T against the target and IoU ≥ T against another mask in that frame, of any size. Reported as its own count and rate, inside the FP total.
 
 ## Reported metrics
 
-- Precision, recall, F1 (primary, at T = 0.5); the same at T = 0.75 as a sensitivity check.
-- Mean IoU over `visible` frames, with a missing mask counted as 0.
-- Wrong-subject count and rate over frames with a predicted mask.
-- Coverage: share of scored frames with a definite prediction.
-- All of the above for the whole clip, **before `k`** and **after `k`**.
-- Micro (summed counts) and macro (mean over units). State the number of clips, targets and frames.
-- A zero denominator is reported as `null`, never as 100% or 0%. Macro averages state how many units were defined.
+| Metric | Definition |
+|---|---|
+| Precision | `TP / (TP + FP)` |
+| Recall | `TP / (TP + FN)` |
+| F1 | `2·TP / (2·TP + FP + FN)` |
+| Mean IoU | Sum of IoU over scored `visible` frames ÷ their number; a missing mask counts as 0 |
+| Wrong-subject rate | Wrong-subject frames ÷ scored frames with a predicted mask |
+| Coverage | Scored frames with status `visible_prediction` or `not_visible_prediction` ÷ scored frames |
+
+- Precision, recall, F1 and wrong-subject counts are given at T = 0.5 (primary) and 0.75 (sensitivity check).
+- Everything above is given for the whole clip, **before `k`** and **after `k`**.
+- **Micro:** counts and IoU sums are added over all units, then the formulas applied. **Macro:** the unweighted mean of the units' values, leaving out `null`, stating how many units had a value. State the number of clips, targets and frames.
+- A zero denominator is reported as `null`, never as 100% or 0%.
+
+## Appearance runs
+
+Measured for the whole clip at T = 0.5. `ignore` frames and frame `k` are **neutral**. A **run** is a longest stretch of consecutive frames that are each positive or neutral, cut back to its first and last positive frame; a stretch with no positive frame is not a run. Runs are written as `[start, end)`.
+
+| Kind | Positive frames |
+|---|---|
+| True runs | Scored `visible` frames |
+| Correct runs | TP frames. Shows late starts and early ends, and gaps |
+| Reported runs | Scored frames with a predicted mask, right or wrong. Also shows early starts, late ends and false appearances |
+
+Correct runs and reported runs are each paired with the true runs separately:
+
+- The weight of a pair is the number of TP frames inside both runs. A pair of weight 0 is never made, so a run that is only on the wrong subject pairs with nothing.
+- Pairs are taken in order of weight, highest first (ties: earlier true start, then earlier predicted start). Each run is used once.
+- **Start error** is predicted first frame minus true first frame; **end error** is predicted last frame minus true last frame. Negative means earlier. Seconds come from the frames' timestamps.
+- Report the number of pairs, unpaired true runs and unpaired predicted runs, and the mean and median absolute start and end errors (`null` with no pairs).
+
+No target is set before a baseline exists.
+
+## Prediction files
+
+One JSON Lines file per unit. The first line is a header:
+
+```json
+{"format": "retro-predictions/1", "sequence": "051", "mask_track_id": 2009,
+ "reference_frame": 51, "manifest_sha256": "…", "video": {"bytes": 0, "crc32": "…"},
+ "time_base": [1, 10240], "target_source": "manual_prompt",
+ "producer": {"name": "…", "revision": "…"}}
+```
+
+(Shown wrapped; it is one line in the file.) Then one line for every frame, in order:
+
+```json
+{"frame": 0, "pts": 0, "t_us": 0, "status": "visible_prediction", "rle": "…"}
+```
+
+- `status` is `visible_prediction`, `not_visible_prediction`, `uncertain` or `not_processed`.
+- `rle` is present only with `visible_prediction`: a non-empty 1080×1920 mask in COCO compressed run-length encoding, as in the ground truth.
+- `pts` is the decoded frame's presentation timestamp in `time_base` units; `t_us` is `(pts − first pts) × time_base` in microseconds, rounded to the nearest.
+- `target_source` records how the subject was chosen. Only `manual_prompt` exists; automatic recognition is not built.
+
+The evaluator **rejects** a file whose header does not match the manifest (sequence, target, `k`, manifest hash, video size and CRC-32), ground-truth files whose SHA-256 differs from the manifest, frame lines that are not exactly 0–1799 in order, an unknown status, a missing or extra or empty or wrong-sized mask, timestamps that do not increase, and a `t_us` that does not match its `pts`.
 
 ## Time
 
-- **Source timestamp mapping:** pass/fail on known fixtures. Each reported frame must carry the exact presentation timestamp of the decoded frame.
-- **Appearance boundary error:** measured separately in frames and seconds. No target is set before a baseline exists.
+- **Source timestamp mapping:** pass/fail on known fixtures. Each reported frame carries the exact presentation timestamp of the decoded frame. The evaluator checks timestamps only for consistency; that they equal the video's is checked where the video is decoded.
+- **Appearance boundary error:** see *Appearance runs*; it is a prediction-quality measure, separate from timestamp mapping.
 
 ## Splits
 
