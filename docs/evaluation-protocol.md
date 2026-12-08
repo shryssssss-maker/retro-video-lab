@@ -1,6 +1,6 @@
 # Evaluation protocol (segmentation component)
 
-**Version:** 0.1, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
+**Version:** 0.2, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
 
 ## What this measures
 
@@ -9,9 +9,10 @@ A **manually prompted** video segmentation component: an operator marks one subj
 ## Unit, prompt and target selection
 
 - **Unit:** one (clip, target track) pair.
-- **Reference frame `k`:** among frames 600–1199 where the target's ground-truth mask is at least `A_ref` = 1024 pixels, the frame closest to 900.
+- **Reference frame `k`:** among frames where the target's ground-truth mask is at least `A_ref` = 1024 pixels and the target is visible in at least 40 frames on each side, the frame closest to the median of the target's visible frames.
+- **Frame indices** are 0-based decoded frames (annotation frame minus 1).
 - **Prompt:** the tight box around the target's ground-truth mask at frame `k`. This simulates an operator drawing a box. Only frame `k` of the ground truth may reach inference code.
-- **Eligible targets:** a valid `k` exists, and the target is visible in at least 40 frames before `k` and 40 frames after `k`.
+- **Eligible targets:** a valid `k` exists. On sequence 051, 20 of 61 tracks qualify. Version 0.1 required `k` in the middle third of the clip and left only 1 eligible track.
 - **Selection:** up to 3 eligible targets per clip, drawn with a recorded random seed. Never chosen after looking at model output.
 
 The eligibility rule favours subjects that are large enough to mark and present for some time. Results say nothing about subjects outside it.
@@ -72,6 +73,5 @@ Record measured wall time, peak GPU memory allocated and reserved, peak process 
 
 ## Open before version 1.0
 
-- Confirm what the MOTSynth masks cover (visible pixels only or whole body) on real files.
-- Confirm that mask track IDs, box track IDs and frame numbering agree.
+- Overlay masks on decoded frames to confirm alignment by eye (annotation checks on 051 are in `data-provenance.md`).
 - Choose the sequences for each split.
