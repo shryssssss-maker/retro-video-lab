@@ -1009,7 +1009,7 @@ Focus on functions that can be tested without a GPU: time conversion, metadata n
 
 ### 21.2 Integration tests
 
-Test one short authorized non-human-object recording end to end. Verify that the runner produces source-aligned observations, a complete manifest, and an evaluator output. Test repeated execution with the same configuration. Test an invalid checkpoint and an unavailable GPU. Test cancellation and a deliberately interrupted run. Verify that partial results are not displayed as complete. If GPU tests are expensive, keep a tiny GPU smoke test separate from the ordinary CPU CI suite.
+Test one short authorized synthetic-target recording end to end. Verify that the runner produces source-aligned observations, a complete manifest, and an evaluator output. Test repeated execution with the same configuration. Test an invalid checkpoint and an unavailable GPU. Test cancellation and a deliberately interrupted run. Verify that partial results are not displayed as complete. If GPU tests are expensive, keep a tiny GPU smoke test separate from the ordinary CPU CI suite.
 
 ### 21.3 Regression tests
 
@@ -1058,7 +1058,7 @@ Publicly distributed research data can have restrictions on redistribution, iden
 
 ### 22.3 Technical controls
 
-Keep the prototype local by default. Restrict access to authorized experiment files. Do not expose a public upload or search service. Validate input paths and file types; avoid shell interpolation of untrusted filenames. If an optional local HTTP service is used, bind it to an appropriate local interface and protect it against unintended remote access. Do not execute instructions embedded in uploaded data or untrusted model artifacts.
+Keep the application local. Model runs go to Kaggle with approved synthetic data only. Restrict access to authorized experiment files. Do not expose a public upload or search service. Validate input paths and file types; avoid shell interpolation of untrusted filenames. If an optional local HTTP service is used, bind it to an appropriate local interface and protect it against unintended remote access. Do not execute instructions embedded in uploaded data or untrusted model artifacts.
 
 Keep source clips, predictions and checkpoints outside the source-code repository. Use explicit deletion routines for associated artifacts, temporary files and logs. For participant examples, retention should be limited to the agreed period and purpose. Avoid publishing raw footage or annotated images without permission. For any cloud experiment under this specification, use only approved synthetic/non-human data. Do not persist biometric features or identity galleries.
 
@@ -1068,54 +1068,7 @@ A model prediction is not proof of a physical event. In scenes with ambiguity, n
 
 ## 23. Build roadmap and acceptance gates
 
-The roadmap is a sequence of deliverables, not a fabricated time estimate. The expanded roadmap in Section 31 is the controlling phase plan; these eight gates are the original compact summary. The user's submission deadline is urgent but unspecified. Do not delay the core project while undertaking optional experiments or elaborate documentation beyond what is necessary to reproduce the work.
-
-### Gate 0 — Scope and environment
-
-**Deliverables:** README with controlled scope, local hardware inventory, source/license checklist, pinned environment after a successful install, and first synthetic fixture.  
-**Acceptance:** GPU availability is known, one allowed clip is readable, timestamps can be inspected, and no unapproved data has been acquired.  
-**Blockers:** unresolved professor requirement, incompatible environment, no authorized data. Record them and complete the parts that can proceed.
-
-### Gate 1 — Ingestion and evaluator
-
-**Deliverables:** source-frame metadata reader, prediction schema, basic experiment manifest, and deterministic evaluator tests.  
-**Acceptance:** hand-calculated fixture scores match; source times are correct for constant and variable rate fixtures; invalid inputs fail clearly.  
-**Why first:** a model output without reliable frame mapping and evaluation cannot establish project quality.
-
-### Gate 2 — Runnable object-segmentation baseline
-
-**Deliverables:** official model installed, checkpoint revision recorded, one authorized non-human-object example, normalized prediction output and resource profile.  
-**Acceptance:** the pipeline completes, masks can be inspected against the source, outputs carry valid frame IDs, and the exact command/configuration is reproducible.  
-**Blockers:** model weights unavailable, license incompatibility, GPU memory or dependency issue. Use local-first policy, not an unsupported accuracy claim.
-
-### Gate 3 — Retrospective controlled experiment
-
-**Deliverables:** middle-reference synthetic/non-human-object trial, report containing earlier and later observations, separate subset metrics and explicit unknown states.  
-**Acceptance:** the selected controlled test has ground truth, the output can be replayed, timestamp mapping is correct, and the evaluator accounts for all eligible frames.  
-**Scope note:** this does not demonstrate external-portrait biometric identification. Do not present it as such.
-
-### Gate 4 — Validation and necessary improvement
-
-**Deliverables:** frozen validation protocol, baseline metric report, error catalogue, and a decision whether an alternative or fine-tuning is justified.  
-**Acceptance:** any attempted improvement has a specific controlled-task reason and comparable measured result; the retained configuration is documented.  
-**Stop rule:** if the baseline meets the practical objective, proceed. Do not require a lengthy comparative study or separate reliability model.
-
-### Gate 5 — Compute escalation if warranted
-
-**Deliverables:** local memory/runtime evidence, resource decision record, approved external compute plan if needed.  
-**Acceptance:** no quality degradation solely for local convenience; no cloud spending or real participant data transfer without authorization.  
-**Stop rule:** skip this gate's external execution if local results and deadline are adequate.
-
-### Gate 6 — Frozen final test
-
-**Deliverables:** final checkpoint/configuration, independent controlled test manifest, raw prediction artifacts, metric report, resource profile, and limitations.  
-**Acceptance:** no parameter changes after looking at test results without declaring a new test split; all headline numbers recompute from artifacts.  
-**Stop rule:** report the actual result even if it falls short of a target. Do not selectively omit failures.
-
-### Gate 7 — Presentation layer and submission
-
-**Deliverables:** local video player or notebook with source-aligned results, quantitative report, installation instructions, reproducible example, and concise supervisor summary.  
-**Acceptance:** another developer can run an example without relying on hidden notebook state. The professor sees an unseen test, actual measurements, and the bounded scope. The submission avoids unsupported SOTA or production-readiness claims.
+The phase plan, gates and exit evidence are defined once, in Section 31. The order is dependency order, not a time estimate. Ingestion and a tested evaluator come before model integration, and a working command-line result comes before any interface.
 
 ## 24. Supervisor demonstration
 
@@ -1123,7 +1076,7 @@ The roadmap is a sequence of deliverables, not a fabricated time estimate. The e
 
 Start by stating the task and the controlled experimental scope. Explain that the model operates on a selected visual object within a recording and returns source-aligned observations before and after a reference point. Show one short controlled example and the precise ground truth used for evaluation. Then show the same workflow on held-out footage that was not used to tune the model. Finally, present the actual metric table, hardware profile and failure examples.
 
-A particularly clear demonstration uses a non-human object with changes in orientation and visibility, selected in the middle of a clip. The viewer shows earlier and later observations and distinguishes visible predictions from unprocessed or ambiguous frames. The purpose is to demonstrate retrospective video reasoning and time-aligned retrieval, not to imply arbitrary biometric identification capability.
+A particularly clear demonstration uses a synthetic target with changes in orientation and visibility, selected in the middle of a clip. The viewer shows earlier and later observations and distinguishes visible predictions from unprocessed or ambiguous frames. The purpose is to demonstrate retrospective video reasoning and time-aligned retrieval, not to imply arbitrary biometric identification capability.
 
 ### 24.2 Questions the professor may ask
 
@@ -1151,7 +1104,7 @@ Do not show a fabricated dashboard with 99% accuracy, claim a new research paper
 
 ### 25.1 Read the specification as a contract, not a prompt to blindly execute
 
-Treat the user requirements and scope boundaries as fixed, model choices as revisable evidence-based defaults, and benchmark targets as unmeasured aspirations. The implementation implementer must not reinterpret the original public-camera example as permission to build a public biometric surveillance product. The controlled non-human-object prototype is the primary technical deliverable specified here. The independent, consent-based one-to-one verification study in Section 32 is an optional bounded companion experiment; it must remain separate from video retrieval. Do not remove this distinction when summarizing the project to the user or professor.
+Treat the user requirements and scope boundaries as fixed, model choices as revisable evidence-based defaults, and benchmark targets as unmeasured aspirations. The implementation implementer must not reinterpret the original public-camera example as permission to build a public biometric surveillance product. The controlled synthetic-target prototype is the primary technical deliverable specified here. The independent, consent-based one-to-one verification study in Section 32 is an optional bounded companion experiment; it must remain separate from video retrieval. Do not remove this distinction when summarizing the project to the user or professor.
 
 ### 25.2 Start with evidence and actual repository inspection
 
@@ -1163,7 +1116,7 @@ Do not automatically install every dependency mentioned in this handover. Begin 
 
 First create the input/metadata and metric tests. Then integrate the executable model adapter, normalize output and test the controlled retrospective object experiment. Produce baseline metrics and a hardware profile. Only then decide whether optional fine-tuning, a newer VOS candidate, cloud compute or a richer frontend is justified. The UI should use actual artifacts from the experiment, not hardcoded percentages.
 
-Keep each step reproducible with clear commands and a configuration manifest. Run relevant tests before claiming a feature works. If a tool cannot run a GPU workload in its environment, state that limitation and give the project owner the local execution instructions appropriate to the controlled object task. Do not invent results from expected output or from paper tables.
+Keep each step reproducible with clear commands and a configuration manifest. Run relevant tests before claiming a feature works. If a tool cannot run a GPU workload in its environment, state that limitation and give the project owner the Kaggle execution instructions and wait for approval. Do not invent results from expected output or from paper tables.
 
 ### 25.4 Decision and change log
 
@@ -1175,13 +1128,13 @@ If a paper, checkpoint or dataset is not accessible, record the blocker. If the 
 
 ### 25.6 Hardware and cost rules
 
-The RTX 4050, 24 GB RAM, i7 and 512 GB SSD are the default development environment. Verify installed resources and check free disk space before any installation or download. Check actual free VRAM and RAM. Do not assume a high-end cloud GPU is needed just because the model is modern. Do not select an inferior model simply to fit local hardware if a demonstrably better configuration is necessary. Escalate using the documented gate, obtain approval before spending money, and use only permitted synthetic/non-human data externally.
+The laptop is the development machine and Kaggle runs the models (Section 17). Check free disk space before any download. Obtain approval before significant downloads, installations, notebook pushes, GPU runs or spending. Use only permitted synthetic or non-human data externally.
 
 ### 25.7 Suggested initial implementer task
 
 A concise, safe start instruction for the next developer is:
 
-> Read this entire specification. Confirm the controlled object-tracking scope, inspect the current official SAM 2.1 repository and available checkpoints, and inventory my local hardware. Initialize a reproducible Python project for authorized synthetic/non-human videos. Implement source-frame timestamp handling and independently tested evaluation arithmetic first, then run one permitted model example and produce real metrics and profiling information. Do not build external-portrait person recognition or public surveillance features, fabricate results, or spend cloud money. Document any unavailable dependencies and any proposed changes to the model decision before making them.
+> Read this entire specification and `docs/phase-ledger.md`. State the unmet compulsory requirements, then continue the current phase after approval. Implement source-frame timestamp handling and tested evaluation arithmetic before any model run. Do not present the manually prompted tracker as person search, build public surveillance features, fabricate results, or spend money. Document any unavailable dependencies and any proposed changes to the model decision before making them.
 
 ## 26. Further research plan
 
@@ -1193,7 +1146,7 @@ Useful search topics for this controlled project include:
 
 - Promptable video object segmentation for non-human objects and synthetic videos.
 - Long-duration VOS benchmark evaluation and annotation conventions.
-- Memory consumption of general VOS models on consumer GPUs.
+- Memory consumption of general VOS models on 15 GiB GPUs.
 - Synthetic object video datasets with dense segmentation and visibility annotations.
 - Reproducible benchmark evaluation, timestamp correctness, and general-object fine-tuning.
 - Official release notes for general-purpose video segmentation models.
@@ -1277,7 +1230,7 @@ These entries preserve relevant literature directions without converting them in
 - **D02 — LVOS / LVOS v2:** [Official project](https://lingyihongfd.github.io/lvos.github.io/), [download and benchmark information](https://lingyihongfd.github.io/lvos.github.io/dataset.html), [arXiv](https://arxiv.org/abs/2404.19326). Confirmed benchmark availability; use official task protocol.
 - **D03 — DAVIS:** [Official challenge](https://davischallenge.org/). Established general-object segmentation benchmark; check current access and rules.
 - **D04 — SA-V:** [Meta dataset](https://ai.meta.com/datasets/segment-anything-video/), [download portal](https://ai.meta.com/datasets/segment-anything-video-downloads/). Official description of 51K videos and 643K masklets confirmed.
-- **D05 — MOTSynth:** [Official dataset page](https://aimagelab-legacy.ing.unimore.it/imagelab/page.asp?IdPage=42). Confirmed synthetic tracking research source; not necessary for this prototype.
+- **D05 — MOTSynth:** [MOTChallenge page](https://motchallenge.net/data/MOTSynth-MOT-CVPR22/), [lab page](https://aimagelab-legacy.ing.unimore.it/imagelab/page.asp?IdPage=42), [paper](https://arxiv.org/abs/2108.09518). Primary dataset; CC BY-NC-SA 3.0 as stated on the MOTChallenge page.
 - **D06 — DanceTrack:** [Project](https://dancetrack.github.io/), [repository](https://github.com/DanceTrack/DanceTrack). Anonymous MOT benchmark, not a biometric identity dataset.
 - **D07 — PersonPath22:** [Official dataset](https://amazon-science.github.io/tracking-dataset/personpath22.html), [AWS open data registry](https://registry.opendata.aws/person-path-22/). Official description confirmed; participant rights and anonymous tracking scope matter. Do not use for identification.
 - **D08 — Long-RVOS:** [Project](https://isee-laboratory.github.io/Long-RVOS/). Earlier discussion lead on long-term referring video segmentation; verify exact dataset and prompt convention.
@@ -1315,33 +1268,30 @@ No X/Twitter link is included as a validated technical reference because no suff
 
 ### 28.1 Open decisions
 
-| Question | Current status | Resolution |
-|---|---|---|
-| Does professor require training from scratch or parameter updates? | Unknown | Clarify rubric; do not assume |
-| Does the controlled prototype satisfy professor's exact assignment? | Unknown; not identical to external-photo public CCTV task | Explain scope and obtain agreement on bounded deliverable |
-| Exact submission deadline? | Urgent, no specific date supplied | Prioritize gates without inventing timeline |
-| Exact local GPU free VRAM and driver? | Nominal 6 GB capacity only | Inventory and profile actual machine |
-| Free disk space and OS setup? | Unknown | Measure before downloads |
-| Which SAM2.1 checkpoint is feasible? | Not measured | Local allowed-object smoke test and validation |
-| Is a newer model demonstrably better for this controlled task? | Not established | Compare only if relevant and available |
-| Does SAM2MOT provide complete runnable code? | Unresolved based on inspected file list | Verify before any dependency decision |
-| Is SENTRY 87.0 J&F the exact primary-table result? | Not verified | Locate original table and protocol before citing |
-| Current expected project accuracy? | Not estimable | Run held-out controlled evaluation |
-| Is cloud compute needed? | Unknown | Use resource escalation gate |
-| What exact data license conditions apply? | Dataset dependent | Review before downloading or processing |
+| Question | Status |
+|---|---|
+| Does the professor accept a partial deliverable with CR-01 to CR-03 unmet? | **Not asked. Blocks any claim of completion** |
+| Submission deadline? | Unknown |
+| Is training or fine-tuning required? | Unknown |
+| Does SAM 2.1 Base Plus run on Kaggle's Python 3.13 / PyTorch 2.11, and in what precision on T4? | Untested |
+| Actual peak memory and speed? | Unmeasured |
+| What do MOTSynth masks cover, and do IDs and frame numbers agree across files? | To confirm in Phase 1 |
+| Which sequences form each split? | Phase 1 |
+| Do Rockstar's GTA V terms add conditions? | Unverified |
+| Is SENTRY's 87.0 J&F in a primary table? | Unverified; not used |
 
 ### 28.2 Definition of done
 
 - [ ] Project scope and differences from the original biometric use case are disclosed.
-- [ ] Authorized synthetic/non-human-object footage and any controlled participant data have documented provenance and permitted use.
+- [ ] Authorized synthetic or non-human footage and any controlled participant data have documented provenance and permitted use.
 - [ ] The input reader correctly maps source frame IDs to timestamps.
 - [ ] The model adapter runs with a pinned checkpoint and dependency environment.
-- [ ] A selected controlled object has earlier and later predictions in a test recording.
+- [ ] A selected controlled synthetic has earlier and later predictions in a test recording.
 - [ ] Missing evidence, unprocessed frames and uncertainty are not misrepresented as verified observations.
 - [ ] Ground truth is independent of automatic predictions and the final test is separated from tuning.
 - [ ] Metric arithmetic and output validation are tested.
 - [ ] Actual test precision, recall, F1, spatial quality and coverage are reported as applicable.
-- [ ] Earlier and later synthetic-object subsets are reported separately.
+- [ ] Earlier and later synthetic-target subsets are reported separately.
 - [ ] End-to-end runtime, device, VRAM and RAM are measured rather than estimated from papers.
 - [ ] Any external compute use has a documented reason, data approval and cost authorization.
 - [ ] Optional fine-tuning is accurately described, including whether any parameters were updated.
@@ -1351,22 +1301,15 @@ No X/Twitter link is included as a validated technical reference because no suff
 - [ ] No public biometric search, external person portrait matching, persistent identity store or unauthorized footage is included.
 - [ ] Setup instructions and the handover allow another developer to reproduce the controlled experiment.
 
-### 28.3 Final synthesis
+### 28.3 Synthesis
 
-The research established that long-video reference search is a recognized scientific problem and that modern general-purpose segmentation and anonymous tracking architectures have made significant progress. It did not establish a directly comparable December 2026 best score for the original one-portrait public-CCTV retrieval problem. The published numbers are useful context, not performance guarantees.
-
-The selected controlled implementation is a practical reference-guided video object tracking and timestamp retrieval prototype, starting from a publicly runnable SAM 2.1 baseline and allowing a newer general VOS model if evidence and availability justify it. This avoids making an unavailable research implementation or an unnecessary new reliability model critical to the urgent assignment. The student may adapt a general-object model if the academic requirement or controlled validation shows a real need, but training for its own sake is not the objective.
-
-The project owner has an RTX 4050 laptop-class GPU with 6 GB VRAM, 24 GB system RAM and an Intel Core i7. Develop locally, measure resource constraints, preserve accuracy where feasible, and escalate to approved cloud or university compute only when justified. The performance aspirations of 95–99% precision and 90–97% recall are controlled-task targets, not measured or predicted results. The next implementer's immediate job is to generate actual reproducible evidence from permitted experiments.
-
-The ultimate demonstration should establish functional retrospective visual retrieval, precise source timing, transparent evaluation, and a clear understanding of model limitations. It must not claim to identify or trace arbitrary people through public CCTV. This is the final boundary of the present specification and should remain visible in any derivative project documentation.
-
+Long-video reference search is a recognised research problem, and no directly comparable current best score for this assignment's one-portrait setting was established. The implementable component here is manually prompted retrospective segmentation on synthetic pedestrians, run on Kaggle with SAM 2.1 Base Plus, with independent evaluation and exact source timing. It does not satisfy the portrait recognition and identity association requirements, which remain compulsory and unmet.
 
 ---
 
-# Version 2 implementation supplement (controlling instructions)
+# Execution, evidence and operating chapters
 
-The following chapters incorporate the discussions that happened after Version 1. They are part of the specification, not optional notes. Where an older passage assumes hardware or a decision that has subsequently been clarified, this supplement controls. Do not erase earlier research history, but do not treat an old tentative recommendation as a current commitment.
+Sections 29 to 39 cover execution rules, phases, evidence and operations. Version history is kept in `docs/spec-changelog.md`.
 
 ## 29. Execution contract and discovery gates
 
