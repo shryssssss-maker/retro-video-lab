@@ -2049,9 +2049,7 @@ No project GPU benchmark or checkpoint-recovery test has been performed.
 
 ---
 
-## 37. Current amendment: mandatory requirements, data permissions and Kaggle-first execution
-
-**Date:** 8 December 2026. **Precedence:** This amendment supersedes conflicting statements about compute priority, current environment evidence and the owner's intended data setting in Sections 17–18, 23, 25, 28–31, 33–36. It does not expand the permitted implementation into general-purpose biometric identity-to-trajectory search. All previous research, scope limitations, phase gates, privacy protections and CLI approval rules otherwise remain in effect. Do not treat the historical starter prompt in Section 35.5 as current where it conflicts with this amendment.
+## 37. Compulsory requirements and data permissions
 
 ### 37.1 Assignment requirements versus supported work
 
@@ -2059,14 +2057,14 @@ The owner has explicitly confirmed that the original assignment is compulsory, i
 
 | Professor-required behavior (owner's account) | Status of this handover |
 |---|---|
-| External portrait of a person as query | Mandatory original requirement; unresolved in integrated prototype |
-| Automatic facial identification in the recording, with evidence and an inconclusive state | Mandatory original requirement; independent consent-based two-image verification is a distinct experiment, not fulfillment |
-| Automatic association of facial identity with the corresponding body track | Mandatory original requirement; unresolved and not specified for implementation here |
+| External portrait of a person as query (CR-01) | Compulsory; **unmet** |
+| Automatic facial identification in the recording, with evidence and an inconclusive state (CR-02) | Compulsory; **unmet**. Two-image verification is a different experiment |
+| Automatic association of facial identity with the corresponding body track (CR-03) | Compulsory; **unmet** and not designed here |
 | Temporary numerical track/object IDs | Supported for controlled anonymous or synthetic non-biometric object tracking |
 | Earlier and later visible appearances, even when the face is unavailable | Supported for permitted selected subjects/objects; not proof of biometric identity |
 | Visible-body/object masks, source timestamps and clips | Supported within the controlled scope |
 
-No metric or model selection has been demonstrated for the entire original assignment. A synthetic non-biometric reference retrieval demonstration plus a separate facial verification study is a partial deliverable, not a complete implementation. Do not imply that accuracy alone is the outstanding issue. The outstanding integrated functionality is material, and the owner has not accepted a reduced assignment as equivalent. Do not proceed into substantial scope-dependent work merely on the assumption that the partial deliverable fulfills the professor's grading criteria.
+Nothing has been demonstrated for the whole assignment. A manually prompted tracking demonstration, even with a separate verification study, is a partial deliverable, not video-based person search. Do not imply that accuracy alone is the outstanding issue. The outstanding integrated functionality is material, and the owner has not accepted a reduced assignment as equivalent. Do not proceed into substantial scope-dependent work merely on the assumption that the partial deliverable fulfills the professor's grading criteria.
 
 ### 37.2 Dataset provenance and purpose-specific permission
 
@@ -2079,75 +2077,36 @@ Fresh source checks on 8 December 2026:
 | [MOTSynth official project](https://aimagelab-legacy.ing.unimore.it/imagelab/page.asp?IdPage=42) and [paper](https://arxiv.org/abs/2108.09518) | Pedestrian data generated with a game engine (GTA V) | Candidate for permitted synthetic anonymous tracking and mask experiments; verify asset rights and release details; no independent external-portrait benchmark established |
 | [PersonPath22 official project and license](https://amazon-science.github.io/tracking-dataset/personpath22.html) | Explicit participant consent and redistribution rights are stated. The license section expressly asks researchers not to identify the people or generate biometric information. | Do not use this dataset for biometric identification or identity-linked experiments. A reported phone call does not override the published restriction. |
 | [DanceTrack official repository](https://github.com/DanceTrack/DanceTrack) and [project](https://dancetrack.github.io/) | Non-commercial research use; annotation license stated separately | No specific permission for biometric identification established by these sources; anonymous benchmark only if appropriate |
-| [Kubric official repository](https://github.com/google-research/kubric) | Existing synthetic-object research lead from earlier sections | Use for non-biometric fixtures if permitted; no fresh license audit claimed |
+| [Kubric official repository](https://github.com/google-research/kubric) | Synthetic-object source | Use for non-biometric fixtures if permitted; no fresh license audit claimed |
 
 For every proposed dataset, make a short provenance ledger: exact title/version, official URL, recorded versus generated subjects, what consent covers, task-specific license and restrictions, permission for cloud processing, source annotations, retention/deletion terms, evidence date, and disposition. Unknown means unverified, not approved. Do not acquire or transfer real participant data to Kaggle. Keep any independent authorized two-image verification study local and separate. No live cameras, arbitrary public surveillance footage, real-person identity search or biometric-to-track integration is included in the executable plan. Do not attempt to infer identity from anonymous IDs.
 
-### 37.3 Model and implementation decisions retained for the bounded experiments
-
-The current supported deliverable remains an automatic reference-based synthetic non-biometric retrieval and segmentation experiment (using unique synthetic visual identifiers for retrieval; simulator IDs reserved for evaluation), and optionally a separately authorized two-image facial verification experiment. The baseline SAM 2.1 model family, PyAV timestamp layer, FFmpeg export, temporary object IDs, independent evaluator and existing Python stack remain selected. ArcFace is a research method for the separate verification study, not a finalized checkpoint or a model chosen for video identity search. JEPA, LLMs and a new classifier are not mandatory dependencies. No need for custom training until a supported task requires it. Model-specific dependency compatibility, precision and actual memory consumption remain to be tested. No new biometric association design, code, checkpoint or model recommendation is added in this revision.
-
-### 37.4 Earlier environment audit (owner supplied, not independently reproduced)
-
-An earlier audit reported native Windows Python 3.12.10 and 3.11.9, RTX 4050 Laptop GPU with 6,141 MiB reported memory, i7-13650HX, 23.7 GiB RAM, approximately 53 GiB free disk, a 56 GiB Docker disk image, existing CUDA PyTorch in other projects (2.11.0+cu128 and 2.5.1+cu121), and no local SAM weights or FFmpeg/ffprobe. A suspected cached PyTorch wheel is unconfirmed. CLI 2.2.5 supports `--no-run` according to the audit; the private notebook was reported complete with 29.90 of 30 hours remaining at the time of the check. These are historical observations, not current free-space or quota guarantees. The owner objected to duplicating the large local GPU environment. No installation or GPU job is claimed in this revision. Verify any material values before relying on them.
-
-### 37.5 Current compute policy: Kaggle-first, lightweight local development
-
-Use the laptop for code, Git, documentation, small CPU tests and application development. Reuse existing compatible local tools; do not install a fresh CUDA PyTorch stack, download model weights, or mirror large datasets locally by default. Keep a portable project structure and environment manifest. A local GPU test is optional only if a safe existing environment is available or a demonstrated need warrants owner approval; it is no longer a mandatory Phase 0 exit condition. Do not alter other project environments. Do not delete Docker, caches or files without separate authorization. The earlier 500 MB download approval threshold and 20 GiB free-disk floor are retained as proposed operating limits for approval; no large install has been authorized by this amendment.
-
-Use Kaggle for explicitly approved permitted synthetic/non-human model runs beginning at Phase 3, without requiring a duplicate local GPU run first. Keep the original verified notebook `shreyassingh26/notebook5f9072987f` and immutable snapshot; confirm remote operations and versions. Use its existing environment if compatible, check actual quota and disk, do not waste GPU hours on idle or avoidable repeated runs. The two T4 devices each have about 15 GiB usable VRAM; the observed working disk was about 19.5 GiB and weekly quota 30 hours. These are not pooled GPU memory or permanent storage. Section 36's approval, privacy, reproducibility and persistence rules remain binding. Prove persistence with a small harmless artifact before relying on it. Colab/university compute only if needed; paid services require approval. Avoid uploading sensitive recordings or portraits. A Kaggle-first strategy is not authorization to execute an excluded workload.
-
-### 37.6 Updated phase gates and immediate action
-
-- Phase 0: preserve the completed audits, snapshot the notebook, record source/license and scope status, inspect free storage without modifying existing environments, and prepare a lightweight local workspace. Do not reinstall the CUDA stack. Do not start remote GPU jobs.
-- Phase 1: establish provenance and allowed use; select a small existing synthetic dataset subset and its annotations for the supported tasks, with a frozen evaluation protocol. Do not download all benchmark datasets, generate a replacement dataset or install rendering software.
-- Phase 2: implement media timing and evaluator CPU tests; distinguish exact source timestamp mapping (pass/fail on known fixtures) from event boundary error (measured separately). Freeze visibility, unknown and reference-frame scoring rules before validation.
-- Phases 3–5: after explicit approval of a bounded permitted run, use Kaggle for SAM baseline, controlled retrieval and validation. Record memory and precision; T4 native BF16 support is not assumed. Chunk/lazy loading for long permitted object videos is a candidate only if the measured baseline needs it; validate any change.
-- Phase 6: optional independent consent-based verification study, local and separate. Do not connect it to tracking outputs.
-- Phases 7–10: conditional improvements, held-out test, application and candid submission only within the supported scope. No promise that a completed bounded prototype meets every original professor requirement.
-
-### 37.7 Current instruction to the developer
-
-Read the entire specification, with this amendment taking precedence. Record the full mandatory professor requirements separately from the supported prototype, and do not silently substitute manual selection for recognition or claim the full requirement is complete. Preserve the owner's report about consent, and verify dataset-specific written restrictions rather than treating every public dataset as authorized. In particular, honor PersonPath22's explicit restriction. Adopt Kaggle-first for permitted compute, retain lightweight local development and the prior CLI approval/persistence rules. Update the phase ledger with the reported audit, remaining gaps and exact intended workload; present a revised Phase 0 plan without installations or remote GPU runs. Do not expand the implemented scope or remove safeguards. The project owner needs an explicit account of the remaining mandatory but unresolved functionality before committing to a partial deliverable.
-
+Model, compute and phase decisions are stated once: Sections 9, 17, 31, 36 and 38.
 
 ---
 
-## 38. Final dataset-first and minimal-stack decision
-
-**Date:** 8 December 2026. **Precedence:** This section governs dataset selection, tool selection and Phase 1 wherever earlier sections suggest creating synthetic research videos, recording props, installing rendering tools, or requiring new assets. Prior literature and alternatives are retained for historical context, not as current implementation requirements. Sections 36–37 continue to govern compute, privacy, approvals and the distinction between mandatory requirements and supported work.
+## 38. Dataset and stack decision
 
 ### 38.1 Owner's decision
 
-Use the existing professionally prepared computer-generated pedestrian dataset rather than creating a new dataset. MOTSynth is the primary synthetic-pedestrian candidate; existing Kubric/MOVi and other shortlisted benchmarks remain candidates for their previously documented, permitted tasks. No Blender, new rendering pipeline, custom character generation, or new dataset production. Do not add JEPA, an LLM, or custom model training as default dependencies. The owner wants a working baseline first, followed by measured improvement when necessary. Tiny hand-authored software test fixtures for timestamp arithmetic, evaluator tests and error handling are not a replacement research dataset and require no renderer.
+Use existing MOTSynth data. No Blender, rendering pipeline, character generation or replacement dataset. No JEPA, LLM or custom training by default. Get a working baseline first and improve only against measured need. Tiny hand-authored software fixtures for timestamps, evaluator and error handling are not a research dataset.
 
 ### 38.2 Current stack and remaining gaps
 
 | Component | Current decision |
 |---|---|
-| Existing synthetic pedestrian data | MOTSynth, subject to checking official access, license, available annotations and manageable subset size |
+| Existing synthetic pedestrian data | MOTSynth, extracted one sequence at a time |
 | Separate reference portraits in MOTSynth | Not verified; do not assume they exist or claim a portrait-to-video benchmark is provided |
 | General-object benchmark data | Previously shortlisted existing datasets for their permitted tasks; no bulk acquisition |
 | Independent two-image verification | ArcFace research family, separate authorized experiment; exact checkpoint not selected |
-| Controlled segmentation and tracking | SAM 2.1 baseline; temporary object IDs |
+| Segmentation and tracking | SAM 2.1 Base Plus, provisional; manual prompt; temporary object IDs |
 | Timekeeping and export | PyAV and FFmpeg |
 | ML runtime | PyTorch on Kaggle, subject to compatibility |
 | Development | Lightweight local code, documentation, tests and application work |
 | Blender, new renderer, JEPA, LLM | Not part of the current baseline |
-| Integrated biometric face-to-body association | Mandatory in the professor's original assignment; unresolved and not included in the executable plan |
+| Portrait recognition and face-to-body association | Compulsory in the assignment; unmet |
 
 Use dataset annotations as independent ground truth; do not pass hidden identity or test-mask labels into inference and then claim independent automatic recognition. The owner's report that data includes synthetic characters and consenting compensated participants is retained; it is not independently verified blanket authorization. PersonPath22's previously documented biometric-use restriction remains binding. Do not infer that a dataset is approved for a new use simply because it is publicly downloadable.
-
-### 38.3 Instructions for the implementer
-
-1. Begin with the existing environment audits and Kaggle CLI setup, not a new local CUDA install.
-2. Inventory existing dataset access and annotations. Check provenance, license, size and the scope of available reference data. Report any missing annotation or reference format as a blocker, without downloading unrelated data or commissioning a replacement dataset.
-3. Select the smallest appropriate existing-data subset for the supported experiment. Follow independent evaluation rules and preserve frozen splits. Obtain approval before major downloads, notebook pushes or GPU runs.
-4. Retain SAM 2.1, PyAV, FFmpeg and Kaggle-first execution for the supported pipeline. Keep any separately authorized verification experiment independent. Do not introduce new model families simply to make the architecture more complex.
-5. Keep the professor's complete mandatory requirement ledger visible. Manual selection, synthetic metadata and anonymous tracking do not establish that integrated automatic facial identity-to-body association has been implemented. Do not represent this revision as a complete solution to the assignment.
-
-**Change status:** documentation update only. No new dataset has been acquired, no software installed, no GPU job launched, and no new model or benchmark result validated. The presence of suitable MOTSynth reference portraits and the integrated biometric implementation remain unresolved.
-
 
 ---
 
@@ -2177,7 +2136,7 @@ The owner explicitly requests a reference portrait and a prerecorded multi-subje
 - **Image-based recognition:** FR-01 is the retained foundational research reference for the independent, authorized image-pair study; the exact checkpoint has not been selected.
 - **Video-based recognition:** FR-02 and FR-03 establish the evaluation research area and the distinction from image-pair verification; they do not establish a selected runnable model for this project.
 - **Quality and confidence:** FR-05 through FR-08 provide background on limitations, uncertainty and evaluation. A similarity score is not automatically a calibrated probability of correctness. No quality-aware model has been selected for deployment, and these sources are not an instruction to add another network.
-- **Dataset and compute:** retain Section 38 and Kaggle-first execution under Sections 36–37. No new dataset, package, checkpoint, or GPU run is approved by this literature amendment.
-- **Scope gap:** the mandatory integrated portrait-to-video biometric identity-to-body linkage remains unresolved and is not an executable component of this specification. No inference should be drawn from the inclusion of research citations that the complete professor-required system has been implemented or validated.
+- **Dataset and compute:** retain Section 38 and Kaggle-first execution under Sections 17 and 36. No new dataset, package, checkpoint, or GPU run is approved by this literature amendment.
+- **Scope gap:** the compulsory portrait-to-video identity-to-body linkage remains unmet and is not an executable component of this specification. No inference should be drawn from the inclusion of research citations that the complete professor-required system has been implemented or validated.
 
 **Revision status:** literature-only update. No new training, downloads, software installation, or experiments performed. The references are background and evaluation evidence, not a model-selection decision for integrated person search.
