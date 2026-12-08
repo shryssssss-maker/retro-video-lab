@@ -1,6 +1,6 @@
 # Evaluation protocol (segmentation component)
 
-**Version:** 0.3, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
+**Version:** 1.0, written before any model run. Changes after the first validation run need a new version number and a reason in `decisions.md`.
 
 ## What this measures
 
@@ -62,7 +62,7 @@ A mask on the wrong subject can therefore never be a correct retrieval.
 ## Splits
 
 - Split by sequence, never by frame.
-- Development, validation and final test sets are disjoint and listed in a manifest before validation. Prefer static-camera sequences, matching the assignment's fixed-camera example; report moving-camera results separately if used.
+- Development, validation and final test sets are disjoint and listed in `manifests/segmentation-v1.json`. Prefer static-camera sequences, matching the assignment's fixed-camera example; report moving-camera results separately if used.
 - Sequence `051` has been opened during setup, so it belongs to development only.
 - MOT17 is real footage and is not used.
 - Final test sequences are not run until the configuration is frozen.
@@ -93,13 +93,12 @@ The 0.1% allowance was set after seeing only sequence 051, which had none missin
 
 **ID link was tightened during selection, before any model run.** The first wording linked by `mask id % 1000`. Some sequences repeat the ID `10000` for several people in one frame, and `10000 % 1000` is 0, so those rows could pass as box 0's mask. In sequence 626 the number of such rows equals the number of visible boxes without a mask. The selection was restarted after this change.
 
-Sequences with such rows are rejected, not repaired. The chosen sequences are therefore not a random sample of the static ones, and may under-represent crowded scenes.
+Sequences with such rows are rejected, not repaired: 14 of the 23 candidates examined. The chosen sequences are therefore not a random sample of the static ones, and lean toward less crowded scenes (median 15.4 visible people per frame in the 10 selected, 21.1 in the 14 rejected).
 
 ## Resources
 
 Record measured wall time, peak GPU memory allocated and reserved, peak process RAM, disk use, device and precision. Calculated estimates are labelled as calculations and are never entered as measurements.
 
-## Open before version 1.0
+## Required before any validation run
 
-- Overlay masks on decoded frames to confirm alignment by eye (annotation checks on 051 are in `data-provenance.md`).
-- Choose the sequences for each split.
+- **Overlay check (Phase 2 exit condition):** draw masks on decoded frames of the development sequences and confirm alignment by eye. No validation sequence is run until it passes. If it fails, the protocol gets a new version.
