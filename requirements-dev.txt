@@ -1,0 +1,6 @@
+# CPU-only packages for decoding, tests and overlay stills. No PyTorch or CUDA here.
+av==19.0.2
+numpy==2.5.5
+pillow==13.0.0
+pycocotools==2.0.11
+pytest==9.2.0
