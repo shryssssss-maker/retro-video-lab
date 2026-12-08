@@ -8,19 +8,15 @@ data/videos.json                   what was prepared
 
 import json
 import shutil
-import sys
+import time
+import urllib.request
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-import remote_zip  # noqa: E402
-
 MANIFEST = ROOT / "manifests" / "general-vos-v1.json"
 DAVIS_URL = (
     "https://data.vision.ee.ethz.ch/csergi/share/davis/DAVIS-2017-trainval-480p.zip"
@@ -72,39 +68,61 @@ def add_video(data, name, source, objects, frames, annotations):
     }
 
 
+def download_archive(path, attempts=4, wait=20):
+    """The whole official archive over one connection.
+
+    Fetching its members one request at a time made the host stop answering.
+    """
+    partial = Path(f"{path}.part")
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(DAVIS_URL, timeout=120) as response:
+                with open(partial, "wb") as file:
+                    shutil.copyfileobj(response, file, 1 << 20)
+            partial.replace(path)
+            return path.stat().st_size
+        except OSError:
+            if attempt == attempts:
+                raise
+            time.sleep(wait)
+
+
 def fetch_davis(videos, raw):
-    """Only the listed sequences, member by member, from the official archive."""
-    remote = remote_zip.HttpRangeFile(DAVIS_URL)
-    with zipfile.ZipFile(remote) as archive:
-        wanted = [
-            info
-            for info in archive.infolist()
-            if not info.is_dir()
-            and len(parts := info.filename.split("/")) == 5
-            and parts[1] in ("JPEGImages", "Annotations")
-            and parts[3] in videos
-        ]
-
-    def save(info):
-        parts = info.filename.split("/")
-        path = raw / parts[1] / parts[3] / parts[4]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(remote.member_bytes(info))
-
-    with ThreadPoolExecutor(8) as pool:
-        list(pool.map(save, wanted))
-    return remote.transferred
+    """Download the archive and keep only the listed sequences."""
+    raw.mkdir(parents=True, exist_ok=True)
+    archive_path = raw / "davis.zip"
+    downloaded = download_archive(archive_path)
+    with zipfile.ZipFile(archive_path) as archive:
+        for info in archive.infolist():
+            parts = info.filename.split("/")
+            if (
+                info.is_dir()
+                or len(parts) != 5
+                or parts[1] not in ("JPEGImages", "Annotations")
+                or parts[3] not in videos
+            ):
+                continue
+            path = raw / parts[1] / parts[3] / parts[4]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(archive.read(info))
+    archive_path.unlink()
+    return downloaded
 
 
 def prepare(data, part="development", sets=("davis", "lvos"), only=None, lvos=None):
     """Build the layout and return a summary. `only` limits the videos."""
     data = Path(data)
     manifest = json.loads(MANIFEST.read_text())[part]
-    videos, downloaded = [], 0
+    videos, downloaded, davis_error = [], 0, None
     if "davis" in sets and "davis" in manifest:
         entries = [e for e in manifest["davis"] if not only or e["video"] in only]
         raw = data / "davis_raw"
-        downloaded = fetch_davis({e["video"] for e in entries}, raw)
+        try:
+            downloaded = fetch_davis({e["video"] for e in entries}, raw)
+        except OSError as error:
+            if "lvos" not in sets:
+                raise
+            davis_error, entries = repr(error), []  # still run the other set
         for entry in entries:
             name = entry["video"]
             videos.append(
@@ -117,7 +135,7 @@ def prepare(data, part="development", sets=("davis", "lvos"), only=None, lvos=No
                     {p.stem: p for p in (raw / "Annotations" / name).glob("*.png")},
                 )
             )
-        shutil.rmtree(raw)
+        shutil.rmtree(raw, ignore_errors=True)
     if "lvos" in sets and "lvos" in manifest:
         base = Path(lvos) if lvos else None
         for entry in manifest["lvos"]:
@@ -145,6 +163,7 @@ def prepare(data, part="development", sets=("davis", "lvos"), only=None, lvos=No
         "objects": sum(len(v["objects"]) for v in videos),
         "object_frames": sum(v["frames"] * len(v["objects"]) for v in videos),
         "davis_bytes_downloaded": downloaded,
+        "davis_error": davis_error,
     }
     (data / "videos.json").write_text(json.dumps(summary, indent=1))
     return summary
