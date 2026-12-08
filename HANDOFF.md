@@ -1,10 +1,11 @@
 # Handoff: read this first
 
-Written 8 December 2026, at the end of Phase 0. It lets a new working session continue without earlier context.
+Written 8 December 2026, updated at the end of Phase 1. It lets a new working session continue without earlier context.
 
 ## 1. Where things stand
 
-- **Phase 0 is done. Phase 1 is planned but not yet approved.**
+- **Phases 0 and 1 are done. Phase 2 has not been proposed or approved.**
+- Work is on branch `phase-1-splits`, pushed. `phase-0-setup` is still the default branch.
 - No model has been run, trained or evaluated. There are no results.
 - Nothing has been installed. No project GPU job has been launched. No notebook has been pushed to Kaggle.
 
@@ -19,9 +20,10 @@ The portrait query, automatic face recognition and identity-to-body association 
 | File | What it is |
 |---|---|
 | `HANDOFF.md` | This file |
-| `docs/phase-ledger.md` | Status, blockers, Phase 1 plan |
+| `docs/phase-ledger.md` | Status, blockers, Phase 1 result |
+| `manifests/segmentation-v1.json` | Frozen sequences, splits, targets and checksums |
 | `docs/requirements.md` | Met and unmet requirements, permitted claims |
-| `docs/evaluation-protocol.md` | Scoring, prompt and split rules (0.2) |
+| `docs/evaluation-protocol.md` | Scoring, prompt, split and annotation rules (1.0) |
 | `docs/MASTER_SPEC.md` | Current specification (V2.5) |
 | `docs/data-provenance.md` | MOTSynth access, sizes, checksums, annotation checks |
 | `docs/environment.md` | Laptop and Kaggle observations |
@@ -62,15 +64,12 @@ The portrait query, automatic face recognition and identity-to-body association 
 - Annotation frame `n` is decoded frame `n−1`.
 - The first reference-frame rule accepted 1 of 61 tracks on 051; the current rule accepts 20.
 
-## 7. Next: Phase 1
+## 7. Phase 1 result and what comes next
 
-The plan is in `docs/phase-ledger.md`. In short: freeze 2 development, 4 validation and 4 test static-camera sequences and their targets with a recorded seed, with checksums. Annotations only; no video, installs or GPU.
-
-Notes for doing it:
-
-- Target selection from protocol 0.2 is **not yet implemented as a script in the repository**; the count of 20 came from a throwaway check. Write it as part of Phase 1.
-- `scripts/check_motsynth.py` expects `video/<id>.mp4`, `mot/gt.txt` and `mots/gt.txt`. It needs a change to check annotations without the video.
-- Only `MOTSynth_1.zip` has been listed. List `_2` and `_3` to learn where other sequences are.
+- Splits: development 051, 144; validation 398, 518, 267, 728; test 733, 151, 497, 077; up to 3 targets each (30 targets). Do not change them by hand: `scripts/select_data.py` regenerates the manifest.
+- 14 candidate sequences were rejected for a mask ID defect (`10000` shared between people). The splits lean toward less crowded scenes.
+- Only 051 video is local. The other videos are in the three `MOTSynth_N.zip` archives named in the manifest.
+- Next is Phase 2: decoding with exact timestamps, the evaluator, and the **overlay check, which must pass before any validation run**. Present its plan and wait for approval; it needs PyAV, and no install is approved yet.
 - The dataset server is slow; run long fetches in the background.
 
 ## 8. Commands
@@ -108,6 +107,6 @@ python -I scripts/remote_zip.py get https://motchallenge.net/data/MOTSynth_mot_a
 - SAM 2 on Kaggle's Python 3.13 and PyTorch 2.11; precision on T4; real memory and speed.
 - PyAV on Kaggle.
 - Visual alignment of masks with decoded frames.
-- Any sequence other than 051.
+- Video content of any sequence except 051 (annotations of the 10 selected sequences are checked).
 - Rockstar's GTA V terms for MOTSynth; current status of NIST FIVE and FRTE.
 - V2.5 wording was partly normalised by search-and-replace and has not been proofread end to end; fix awkward or stale sentences when found.
