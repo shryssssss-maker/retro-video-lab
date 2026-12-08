@@ -533,13 +533,13 @@ Start with about ten sequences in total. Report numbers of sequences, targets, f
 ### 12.1 Minimal viable architecture
 
 ```text
-Authorized synthetic / non-human object clip
+MOTSynth (or other authorized synthetic) clip
         |
         v
 Input validation + source time metadata
         |
         v
-Local experiment job + operator-selected reference instance
+Experiment job + manually selected reference instance
         |
         v
 General-purpose prompted video object segmentation adapter
@@ -581,7 +581,7 @@ retro-video-lab/
     README.md
   artifacts/                 # generated, excluded from Git
   data/                      # authorized data, excluded from Git
-  weights/                   # downloaded checkpoints, excluded from Git
+  weights/                   # normally empty locally; checkpoints live on Kaggle
   ui/                        # optional, only after the CLI works
   requirements-lock.txt
   .gitignore
@@ -637,7 +637,7 @@ Build known fixtures for zero-origin constant frame rate, nonzero start time, va
 
 ### 14.1 Model selection for the first implementation
 
-Begin with the publicly documented general-purpose SAM 2.1 workflow on a non-human object. Use official source documentation and an allowed example to verify installation and output format before writing a custom integration. This decision favors reproducibility and does not assume SAM 2.1 is the strongest published architecture. Checkpoint scale selection is initially a feasibility experiment; the final model should be selected on controlled validation quality and resource measurements, not convenience alone.
+Begin with the publicly documented SAM 2.1 Base Plus video workflow on a MOTSynth development clip. Prompts attach to frames of the video; a separate reference image is not a supported input. Use official source documentation and an allowed example to verify installation and output format before writing a custom integration. This decision favors reproducibility and does not assume SAM 2.1 is the strongest published architecture. Checkpoint scale selection is initially a feasibility experiment; the final model should be selected on controlled validation quality and resource measurements, not convenience alone.
 
 For more recent general-object VOS research, SAM2Long, SAM 3.1 and SENTRY are candidate upgrades. A candidate can replace the baseline if it supports the required authorized object experiment, the code and weights are actually available, the license permits the intended usage, and its measured benefit justifies integration effort. In particular, the newer candidate's input prompt convention must match the task: a text-class prompt, a first-frame mask, and an arbitrary reference image are not equivalent interfaces.
 
@@ -645,7 +645,7 @@ For more recent general-object VOS research, SAM2Long, SAM 3.1 and SENTRY are ca
 
 Define an internal interface with operations for loading a pinned checkpoint, preparing an authorized clip, accepting an operator-provided object annotation, executing a controlled run, and emitting normalized prediction records. Exact method names are an implementation choice. The adapter must expose its supported inputs, selected device, model revision and any preprocessing configuration. It must reject unsupported inputs instead of silently substituting a different task.
 
-For the synthetic-object test, include both an ordinary reference-at-start example and a middle-reference retrospective example using supported library functionality. Official SAM 2 documentation and code describe temporal propagation, including reverse ordering for general VOS [P04]. Do not reinterpret this general-purpose object interface as a method for automatically recognizing or retrospectively matching real people across surveillance recordings. If a supported input does not satisfy a synthetic-object test, record the gap honestly rather than implementing biometric matching as a workaround.
+For the synthetic test, include both an ordinary reference-at-start example and a middle-reference retrospective example using supported library functionality. Official SAM 2 documentation and code describe temporal propagation, including reverse ordering for general VOS [P04]. The standard loader holds every frame in memory at model resolution (calculated, not measured: about 21 GiB for 1800 frames at 1024×1024 float32), so offload frames to CPU memory and process in chunks, or use a streaming implementation, and measure actual peak memory. Do not reinterpret this general-purpose object interface as a method for automatically recognizing or retrospectively matching real people across surveillance recordings. If a supported input does not satisfy a synthetic-target test, record the gap honestly rather than implementing biometric matching as a workaround.
 
 ### 14.3 Output semantics and scope of automatic inference
 
@@ -661,7 +661,7 @@ The assignment is urgent. One runnable baseline and a targeted improvement check
 
 ### 15.1 Example result format
 
-The following is an illustrative data contract for synthetic non-human objects. The values are invented for schema design and are not experimental results.
+The following is an illustrative data contract for synthetic targets. The values are invented for schema design and are not experimental results.
 
 ```json
 {
@@ -718,14 +718,14 @@ The professor assigned a problem, not an explicit training methodology in the st
 
 1. Does a working published checkpoint satisfy the controlled task sufficiently? If yes, establish its measured baseline and prioritize the deliverable.
 2. Does the professor explicitly require learning parameters? If yes, define the exact permitted learning task and amount of adaptation, then choose training data accordingly.
-3. Is there a clear domain mismatch in the controlled object validation set? If yes, investigate whether adapting the model could improve that mismatch without damaging generalization.
+3. Is there a clear domain mismatch in the controlled synthetic validation set? If yes, investigate whether adapting the model could improve that mismatch without damaging generalization.
 4. Is suitable authorized training data available with independent validation and test splits? If not, do not train blindly.
 5. Does the preferred training configuration fit the laptop? Profile before deciding on cloud compute.
 6. Is the adapted model better on the predefined validation protocol? If not, retain the original checkpoint rather than declaring success based on lower training loss.
 
 ### 16.3 Experiment reproducibility
 
-When training on non-human object data, record dataset manifest hashes, checkpoint lineage, architecture, trainable parameter count, optimizer configuration, batch size and accumulation, training steps, learning-rate schedule, augmentation, random seeds, precision, hardware and software versions. Record both training and validation loss and the relevant validation task metrics. Maintain an untouched final test set. If comparing two checkpoints, keep the evaluation inputs and scripts unchanged.
+When training on synthetic target data, record dataset manifest hashes, checkpoint lineage, architecture, trainable parameter count, optimizer configuration, batch size and accumulation, training steps, learning-rate schedule, augmentation, random seeds, precision, hardware and software versions. Record both training and validation loss and the relevant validation task metrics. Maintain an untouched final test set. If comparing two checkpoints, keep the evaluation inputs and scripts unchanged.
 
 Do not invent a loss function merely because the project involves ML. Use the upstream model's documented training objective if adapting an existing VOS model. If the student creates a smaller generic object-segmentation learning exercise, define its prediction target and evaluate that target clearly. Do not present it as a trained person recognition model. Full training of a large foundation model is likely impractical on the available hardware and not justified by the assignment as stated.
 
@@ -733,58 +733,28 @@ Do not invent a loss function merely because the project involves ML. Use the up
 
 Use trusted upstream model artifacts and pin revisions. Download weights from official channels, verify licenses, and verify checksums where provided. Prefer safe weight serialization formats or trusted code paths; never load arbitrary untrusted serialized code. Record both base and adapted checkpoint hashes. Keep large data, model weights, optimizer state and output artifacts outside Git. A reproducible repository can provide manifest and fetch instructions without redistributing material the project does not own.
 
-## 17. Local-first compute strategy
+## 17. Kaggle-first compute strategy
 
-### 17.1 Known hardware
+### 17.1 Machines and roles
 
-| Component | Known fact | Engineering implication |
+| Machine | Role | Observed facts (8 December 2026) |
 |---|---|---|
-| GPU | NVIDIA GeForce RTX 4050 laptop-class GPU | CUDA-capable; confirm exact model on machine |
-| Dedicated VRAM | 6 GB per NVIDIA official laptop spec [H01] | Primary expected GPU-memory constraint |
-| System RAM | 24 GB, user-reported | Useful for CPU data preparation; not interchangeable with VRAM |
-| CPU | Intel Core i7, user-reported | Exact generation/core count unknown; measure decoding and preprocessing |
-| Storage | 512 GB SSD, user-reported nominal capacity | Measure usable free space; existing OS, apps and caches occupy capacity |
-| OS and driver | Not confirmed for execution environment | Check native/WSL compatibility and CUDA support |
+| Laptop | Code, Git, documents, CPU tests, application, long-term storage | RTX 4050 Laptop GPU 6141 MiB, driver 581.86; i7-13650HX; 23.7 GiB RAM; about 49 GiB free disk; Python 3.12.10 and 3.11.9; no FFmpeg on PATH |
+| Kaggle | All model inference, evaluation runs and any later training | Two Tesla T4, 15 GiB each (not pooled); 31 GiB RAM; 4 logical CPUs; about 19.5 GiB writable disk; Python 3.13.16; PyTorch 2.11.0+cu130; FFmpeg present |
 
-A 6 GB GPU does not mean the application has six gigabytes available. Display use, drivers, other applications, CUDA context and allocator overhead consume resources. GPU power limits and thermals also vary between laptops. Do not infer performance from a desktop RTX 4050-like device, a desktop 4090, or a data-center benchmark. The RTX 4050's nominal memory capacity is a planning fact, not a measured model requirement.
+### 17.2 Environment capture
 
-### 17.2 Inventory and environment capture
+Record GPU name, driver, free memory, PyTorch and CUDA build, and disk space inside the environment that runs each experiment [H02]. Do not alter other local ML environments. A local GPU test is not a phase requirement.
 
-Before training or inference, collect the GPU name, driver version, total and free memory, PyTorch version, CUDA build, OS details and available disk space. `nvidia-smi` and PyTorch's CUDA inspection functions are appropriate tools [H02]. The current upstream documentation, not this handover, is authoritative for package compatibility. Pin versions after a successful environment smoke test. If running Windows, investigate WSL2 support for the chosen library where upstream recommends it [P04]. Do not mix incompatible Torch and CUDA extensions or downgrade drivers blindly.
+### 17.3 Where each workload runs
 
-Useful checks for a generic PyTorch environment:
-
-```bash
-nvidia-smi
-python --version
-python -m pip freeze
-ffprobe -version
-```
-
-```python
-import torch
-print("Torch:", torch.__version__)
-print("CUDA build:", torch.version.cuda)
-print("CUDA available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print("Device:", torch.cuda.get_device_name(0))
-    free, total = torch.cuda.mem_get_info()
-    print("Free / total bytes:", free, total)
-```
-
-These commands describe hardware and software capability, not model performance. Run them in the same environment used for the actual experiment. Preserve a machine-readable inventory alongside the experiment configuration.
-
-### 17.3 Local workload prioritization
-
-| Workload | Initial local assessment | Decision rule |
-|---|---|---|
-| Repository and environment setup | Expected feasible | Complete locally |
-| Metadata and timestamp processing | Expected feasible | Benchmark CPU decode |
-| Synthetic fixture generation | Depends on renderer and assets | Start with simple scenes |
-| Annotation and evaluation | Expected feasible | Keep data streaming |
-| General VOS inference | Model and clip dependent | Measure with authorized short fixture |
-| Optional fine-tuning | Uncertain for 6 GB VRAM | Profile one training step and representative workload |
-| Full foundation-model training | Impractical in normal student constraints | Do not plan without extraordinary resources and explicit requirement |
+| Workload | Place |
+|---|---|
+| Repository, timestamp and metric tests, annotation parsing | Laptop CPU |
+| Dataset subset extraction for a run | Inside the Kaggle session where possible |
+| SAM 2.1 inference and validation | Kaggle, after approval of a bounded run |
+| Optional fine-tuning | Kaggle, only if Section 16 justifies it |
+| Full foundation-model training | Not planned |
 
 ### 17.4 Memory accounting
 
@@ -807,17 +777,17 @@ Raw uncompressed 1920 × 1080 RGB video at 30 FPS produces approximately 186.6 M
 | Avoid unused artifact retention | Reduces output/storage cost | Preserve required evidence and metrics |
 | Model compilation when supported | May improve runtime | Compile time and compatibility; measure separately |
 
-Apply these only to permitted general-object experiments and test whether output quality and correctness remain acceptable. Do not equate memory optimization with guaranteed accuracy preservation. Lowering input resolution, reducing model capacity or dropping frames can change quality and coverage. Treat those as experimental compromises rather than invisible optimizations. If the accuracy-first configuration is demonstrably necessary and local hardware cannot support it, the right choice may be external compute rather than degraded results.
+Apply these only to permitted synthetic or non-human experiments and test whether output quality and correctness remain acceptable. Do not equate memory optimization with guaranteed accuracy preservation. Lowering input resolution, reducing model capacity or dropping frames can change quality and coverage. Treat those as experimental compromises rather than invisible optimizations. If the accuracy-first configuration is demonstrably necessary and local hardware cannot support it, the right choice may be external compute rather than degraded results.
 
 ### 17.6 Profiling protocol
 
-Use a small authorized clip first, then longer and more representative non-human-object clips. Capture end-to-end wall time, decode time, model time, output serialization time, peak GPU memory, peak process RAM, and output count. Warm up the GPU where relevant and synchronize before measuring device operations. Report cold-start separately from steady-state throughput. Observe resource growth across duration; do not extrapolate a one-frame peak to a full-day experiment without evidence. Record power and temperature if relevant to sustained laptop performance.
+Use a small authorized clip first, then longer and more representative synthetic-target clips. Capture end-to-end wall time, decode time, model time, output serialization time, peak GPU memory, peak process RAM, and output count. Warm up the GPU where relevant and synchronize before measuring device operations. Report cold-start separately from steady-state throughput. Observe resource growth across duration; do not extrapolate a one-frame peak to a full-day experiment without evidence. Record power and temperature if relevant to sustained laptop performance.
 
 A model benchmark's FPS may exclude decoding, transfers, output writing, compilation or rendering. For the project, define end-to-end FPS as successfully analyzed source frames divided by elapsed job time, with setup inclusion explicitly specified. A secondary inference-only FPS can help diagnose bottlenecks but must be labeled separately.
 
 ### 17.7 Example throughput arithmetic
 
-At 30 FPS, one minute contains 1,800 frames, ten minutes 18,000 frames, one hour 108,000 frames, and one day 2,592,000 frames. Actual counts depend on the source. The following is idealized time at constant end-to-end analysis rates; it is not a prediction for the laptop or any model.
+At 30 FPS, one minute contains 1,800 frames, ten minutes 18,000 frames, one hour 108,000 frames, and one day 2,592,000 frames. Actual counts depend on the source. The following is idealized time at constant end-to-end analysis rates; it is not a prediction for any machine or model.
 
 | Analysis rate | 10 min clip | 1 hour clip | 24 hour clip |
 |---:|---:|---:|---:|
@@ -827,34 +797,19 @@ At 30 FPS, one minute contains 1,800 frames, ten minutes 18,000 frames, one hour
 | 30 FPS | 10 min | 1 hour | 24 hours |
 | 60 FPS | 5 min | 0.5 hours | 12 hours |
 
-These values assume every source frame is analyzed once at the stated aggregate rate and exclude additional overhead not included in that rate. A real full-day test may have different I/O, model state and storage constraints. Long-duration stress testing in this project must use synthetic non-human clips, not public surveillance footage.
+These values assume every source frame is analyzed once at the stated aggregate rate and exclude additional overhead not included in that rate. A real full-day test may have different I/O, model state and storage constraints. Long-duration stress testing in this project must use synthetic clips, not public surveillance footage.
 
-## 18. Cloud escalation and portability
+## 18. Other compute and portability
 
-### 18.1 Decision hierarchy
+### 18.1 Order of preference
 
-**Version 2.1 update:** Kaggle dual T4 access, 30 weekly quota hours and the existing CLI setup have been verified/reported by the owner; it is the first free external fallback after local development. See Section 36 for exact notebook, evidence, limitations and mandatory approval-before-push workflow. No external run is automatically authorized. Other free and paid providers remain conditional.
+1. Kaggle (Section 36), after explicit approval of each push or run.
+2. Another free resource (Colab, university compute) only if Kaggle quota, memory, software, storage or session limits are insufficient.
+3. Paid compute only with approval of provider, price, limits and data terms. The approved paid budget is zero.
 
-The default is local development and training where feasible. Before purchasing resources, investigate laboratory or university GPU access, and whether eligible free educational compute is available under its terms. Cloud platform quotas, GPU types, prices and data-handling conditions change over time. Do not promise a particular free GPU or cite stale rates as current. If cloud is necessary, compare current providers based on actual VRAM need, software support, data rules, costs and availability rather than brand preference.
+### 18.2 Before moving beyond Kaggle
 
-Typical GPU memory classes that may be useful to investigate include 24 GB consumer/workstation configurations (such as RTX 3090/4090 desktop), 48 GB configurations (such as L40S), and higher-memory data-center configurations (such as particular A100 or H100 variants). Exact device memory varies by SKU; verify the specific instance. These are illustrative capacity tiers, not a prescription to rent an H100.
-
-### 18.2 Escalation gate
-
-Create a written resource decision before an external run:
-
-- Which controlled experiment or required training workload cannot be completed locally?
-- What local device and available memory were measured?
-- Which configuration was tested and what failure or unacceptable runtime occurred?
-- Were reasonable memory-preserving techniques attempted or ruled out with evidence?
-- Is there a measured or scientifically justified reason to retain the higher-capacity configuration?
-- What GPU memory class is required and what uncertainty remains?
-- What is the estimated duration and maximum permitted spend?
-- Is the dataset explicitly approved for that environment?
-- Can the experiment be stopped and resumed without losing results?
-- Has the project owner approved any cost or external data transfer?
-
-A local OOM alone does not prove that cloud compute improves accuracy. It proves a specific configuration was infeasible under that local environment. Conversely, if the project needs a configuration that cannot run locally without a material, measured accuracy loss, cloud is an appropriate second priority. Do not reduce task quality just to maintain a local-only claim.
+Record which experiment cannot be completed, the measured failure or runtime, mitigations tried, the memory class needed, expected duration and spend, whether the data is approved for that environment, and whether the run can resume.
 
 ### 18.3 Training-cost worksheet
 
@@ -864,11 +819,11 @@ Illustration only: a job taking 6 billable hours at a hypothetical ₹100 per ho
 
 ### 18.4 Portability
 
-Keep code, environment lock, experiment configuration, dataset manifest and authorized checkpoints independent of machine-specific paths. Use a configurable data directory and device selection. Preserve checkpoint lineage and logs on both local and external runs. At completion, download the permitted experiment artifacts and verify checksums. Terminate paid instances and remove unneeded storage according to policy. For this specification, cloud experiments should use synthetic or non-human-object data. Do not transfer real participant recordings or biometric material to an external provider.
+Keep code, environment lock, experiment configuration, dataset manifest and authorized checkpoints independent of machine-specific paths. Use a configurable data directory and device selection. Preserve checkpoint lineage and logs on both local and external runs. At completion, download the permitted experiment artifacts and verify checksums. Terminate paid instances and remove unneeded storage according to policy. For this specification, cloud experiments should use synthetic or non-human data. Do not transfer real participant recordings or biometric material to an external provider.
 
-### 18.5 Cloud is not required for the first milestone
+### 18.5 No GPU is required for the first milestones
 
-Do not delay the CLI, evaluator, metadata reader or viewer until cloud access is arranged. These components can be developed using tiny local fixtures. The baseline should produce at least one reproducible local controlled result where feasible. If the preferred model cannot run at all locally, the same runner can still be tested against deterministic fixture predictions without pretending those predictions are actual ML output. Keep fixture-mode results separate from model-mode results.
+Do not delay the CLI, evaluator, metadata reader or viewer while waiting for GPU runs. These components can be developed using tiny local fixtures. The runner can be tested locally against deterministic fixture predictions without pretending those predictions are model output. Keep fixture-mode results separate from model-mode results.
 
 ## 19. Evaluation protocol
 
