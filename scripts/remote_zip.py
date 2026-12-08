@@ -137,9 +137,12 @@ def main():
             out_dir.mkdir(parents=True, exist_ok=True)
             # Flatten to the file name so archive paths cannot escape out_dir.
             target = out_dir / Path(member).name
-            with archive.open(info) as source, open(target, "wb") as sink:
+            # A half-fetched file must never appear under its final name.
+            partial = target.with_name(target.name + ".part")
+            with archive.open(info) as source, open(partial, "wb") as sink:
                 while block := source.read(CHUNK):
                     sink.write(block)
+            partial.replace(target)
             print(f"wrote {target} ({target.stat().st_size} bytes, CRC checked)")
         else:
             raise SystemExit(f"unknown command: {command}")
