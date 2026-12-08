@@ -28,6 +28,20 @@ def find_sequence(manifest, sequence):
     raise KeyError(f"sequence {sequence} is not in the manifest")
 
 
+def expected_header(manifest_sha256, record, target):
+    """The prediction-header values that the manifest fixes for one unit."""
+    return {
+        "sequence": record["sequence"],
+        "mask_track_id": target["mask_track_id"],
+        "reference_frame": target["reference_frame"],
+        "manifest_sha256": manifest_sha256,
+        "video": {
+            "bytes": record["video"]["bytes"],
+            "crc32": record["video"]["zip_crc32"],
+        },
+    }
+
+
 def read_mots_rows(path):
     """Yield (frame from 1, mask id, height, width, runs, encoded length, rle)."""
     for line in Path(path).read_text().splitlines():
