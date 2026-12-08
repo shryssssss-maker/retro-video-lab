@@ -155,6 +155,7 @@ def make_job(tmp_path, make_video, **changes):
         "manifest": str(manifest),
         "config": "config",
         "checkpoint": "checkpoint",
+        "image_size": 32,
         "out": str(tmp_path / "out"),
         "deadline": time.time() + 600,
         "producer": {"name": "stand-in", "revision": "0"},
@@ -203,6 +204,39 @@ def test_mask_runs_encode_like_pycocotools():
         ours = masks.encode(track.mask_runs(mask), 37, 53)
         theirs = coco.encode(np.asfortranarray(mask.astype(np.uint8)))
         assert ours == theirs["counts"].decode()
+
+
+def test_mask_runs_at_the_borders_and_across_columns():
+    for rows, columns in (
+        (slice(0, 37), slice(0, 53)),  # everything: one run
+        (slice(30, 37), slice(0, 1)),  # bottom of the first column
+        (slice(0, 3), slice(52, 53)),  # top of the last column
+        (slice(0, 37), slice(10, 13)),  # full columns join into one run
+        (slice(5, 9), slice(20, 41)),
+    ):
+        mask = np.zeros((37, 53), bool)
+        mask[rows, columns] = True
+        theirs = coco.encode(np.asfortranarray(mask.astype(np.uint8)))
+        assert masks.encode(track.mask_runs(mask), 37, 53) == theirs["counts"].decode()
+
+
+def test_workers_wait_for_setup(tmp_path, make_video, fake_model):
+    ready = tmp_path / "ready.json"
+    run_phase3.tell_workers(ready, {"producer": {"name": "late", "revision": "1"}})
+    job, _ = make_job(tmp_path, make_video, targets=[2001], wait_for=str(ready))
+    del job["producer"]
+    track.run_job(job)
+    header = predictions.read(Path(job["out"]) / "t1_2001.jsonl")[0]
+    assert header["producer"] == {"name": "late", "revision": "1"}
+
+
+def test_workers_stop_when_setup_fails(tmp_path):
+    ready = tmp_path / "ready.json"
+    run_phase3.tell_workers(ready, {"abort": "loader differs"})
+    with pytest.raises(RuntimeError, match="loader differs"):
+        track.wait_for(ready, time.time() + 5)
+    with pytest.raises(TimeoutError):
+        track.wait_for(tmp_path / "never.json", 0)
 
 
 def test_prompt_box_is_corners():
