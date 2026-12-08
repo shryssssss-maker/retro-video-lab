@@ -7,7 +7,7 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 | 0 Environment, data access, scope | `passed` (8 December 2026) | `environment.md`, `data-provenance.md`, `requirements.md`, `evaluation-protocol.md` 0.2 |
 | 1 Data protocol and splits | `passed` (8 December 2026) | `evaluation-protocol.md` 1.0, `manifests/segmentation-v1.json`, `data-provenance.md` |
 | 2 Media and evaluator | `passed` (9 December 2026) | `phase-2-results.md`, `evaluation-protocol.md` 1.1 |
-| 3 SAM 2.1 Base Plus test | `not_started` | |
+| 3 SAM 2.1 Base Plus test | `awaiting_approval` | Plan below |
 | 4–10 | `not_started` | |
 
 ## Blockers
@@ -37,6 +37,59 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 - All 10 pass the annotation checks. 14 other candidates were rejected.
 - Two runs gave a byte-identical manifest; 051 again gives 20 eligible tracks of 61.
 - Annotation transfer was about 222 MB compressed (414 MB unpacked), against an estimate of about 70 MB. No video, install or GPU run.
+
+## Phase 3 plan (proposed 9 December 2026, not yet approved)
+
+**Objective:** run SAM 2.1 Base Plus on the 6 development targets on one Kaggle T4, and measure scores, speed and memory. These are development numbers for a manually prompted component, not results for the assignment.
+
+### Pinned
+
+| Item | Value |
+|---|---|
+| Code | `facebookresearch/sam2` at `2b90b9f5ceec907a1c18123530e92e794ad901a4` (Apache 2.0) |
+| Checkpoint | `sam2.1_hiera_base_plus.pt`, 323,606,802 bytes, from Meta's server; SHA-256 recorded at first fetch |
+| Config | `sam2.1_hiera_b+`, 1024-pixel input |
+
+### Work
+
+1. **Laptop, no GPU:** frame loader, runner and notebook under `kaggle/phase3/`, with CPU tests for the parts that do not need PyTorch.
+2. **Kaggle, check run:** install the pinned code without replacing Kaggle's PyTorch (optional CUDA extension off); compare the frame preparation with the official loader on sample frames; track 100 frames to measure speed and memory.
+3. **Kaggle, full run:** for each target, give the manifest's box at frame `k`, then track forward and backward, one target at a time. 051 first, then 144. Each prediction file is saved as soon as it is complete. No ground truth is fetched on Kaggle.
+4. **Laptop:** score with `scripts/evaluate.py --split development`, draw predicted masks for the owner to look at, record the results.
+
+### Choices to approve
+
+| Choice | Proposal |
+|---|---|
+| Frames in memory | The official loader reserves one array of about 21 GiB for a clip (calculated), of 29.6 GiB available. Instead, hold the resized 8-bit frames (about 5.3 GiB, calculated) and convert each one when the model asks for it. Model code is unchanged |
+| Notebook | A new private notebook; the existing one stays untouched |
+| Precision | `float16` autocast; `float32` if it errors or gives invalid values |
+| Frame status | Non-empty mask: `visible_prediction`; empty: `not_visible_prediction`. `uncertain` is not used, as no threshold is calibrated |
+| Inputs | The notebook fetches the code from this repository at a fixed commit and the two videos from the MOTSynth server. Only the notebook is uploaded from the laptop |
+
+### Resources
+
+| Item | Amount |
+|---|---|
+| GPU | At most 0.5 h: a check run that stops itself at 8 minutes and a full run that stops itself at 20. Any further run needs new approval |
+| Quota | 29.90 of 30 h at last check (8 December) |
+| Downloads on Kaggle | Checkpoint 324 MB, videos 286 MB, a few small packages |
+| Downloads to the laptop | Prediction files and the run log only |
+
+### Done when
+
+- The frame preparation matches the official loader on the sample frames.
+- Each completed target's prediction file passes the evaluator's checks.
+- Metrics are recorded with the code commit, checkpoint hash, precision, device, time per frame, peak GPU memory (allocated and reserved) and peak RAM.
+- The owner has looked at stills of the predicted masks.
+- Any target or frame that did not run is reported as not run.
+
+### Risks
+
+- SAM 2 on Python 3.13 and PyTorch 2.11, and `float16` on a T4, are untested.
+- Speed is unknown, so all 6 targets may not fit in the time limit.
+- The MOTSynth server is slow, and download time counts against GPU time.
+- Three of the six prompt frames show a mostly hidden subject.
 
 ## Phase 2 plan (approved 8 December 2026; outcome and deviations in `phase-2-results.md`)
 
