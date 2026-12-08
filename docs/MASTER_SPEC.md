@@ -2,20 +2,18 @@
 
 ## Retrospective reference-guided video retrieval and temporal tracking
 
-**Version:** 2.4 — existing-dataset-first execution and facial-recognition literature addendum  
-**Research cut-off:** 8 December 2026  
-**Intended reader:** a developer, ML engineer, or project supervisor with no prior context  
-**Project owner:** Shreyas Singh  
-**Status:** design and literature investigation, with Kaggle environment smoke tests completed and CLI access reported configured; no project-specific training, implementation or benchmarking has occurred. Version 2.2 preserves the Version 2.1 research and adds Section 37, which supersedes earlier compute-priority and evidence-status statements where they conflict. Section 38 supersedes earlier suggestions to generate new research data or acquire rendering tools. Section 39 adds a literature and evaluation registry. The complete professor-required biometric integration remains unresolved and is not an executable feature of this handover.  
+**Version:** 2.5, consolidated and made internally consistent
+**Research cut-off:** 8 December 2026
+**Intended reader:** a developer, ML engineer, or project supervisor with no prior context
+**Project owner:** Shreyas Singh
+**Status:** design, literature investigation and Phase 0 setup. No project model has been run, trained or benchmarked.
 **Deliverable format:** self-contained UTF-8 Markdown, with direct links and explicitly marked evidence gaps
 
-> **Version 2.4 — read Sections 37–39 first.** Section 39 adds verified research references and clarifies the distinction between the original mandatory portrait-to-video identification requirement and the independent verification experiment. It does not select a deployment checkpoint or resolve the integrated biometric requirement.
+> **Compulsory requirements that are currently unmet.** The professor's assignment requires automatic recognition of a person from an external portrait in a recorded video and automatic association of that identity with the matching body track. Neither is designed or implemented here. The prototype below is a **manually prompted** segmentation and tracking component. It is not a video-based person-search system and must never be presented as one. See Section 37.
 
-> **Version 2.3 — existing dataset policy.** Existing datasets are the default. MOTSynth is the primary existing synthetic-pedestrian candidate; Kubric/MOVi and previously shortlisted benchmarks remain available for their documented supported tasks. Do not install Blender, create new character assets, render a new dataset or expand the model stack. Use the existing data and annotations wherever suitable. Small CPU-only test fixtures are permitted solely for software correctness; they are not a new training dataset. The professor’s mandatory recognition and association requirements remain recorded, but their integrated biometric implementation is unresolved.
+> **Current decisions.** MOTSynth is the primary dataset. SAM 2.1 Base Plus is the provisional segmentation baseline. Model execution is Kaggle-first; the laptop is for code, tests and documentation. PyAV, FFmpeg and PyTorch are the media and ML stack. ArcFace appears only in a separate, optional two-image verification study. No Blender, new rendering or dataset generation, JEPA, LLM or custom training by default.
 
-> **Version 2.2 amendment (retained for context).** The owner clarifies that the intended experiment is offline, using professionally prepared synthetic recordings or recordings of consenting, compensated participants. This is an owner-reported clarification, not independently verified blanket authorization. The professor’s original external-portrait recognition and body association requirements are mandatory, not optional; they remain outside the implemented scope of this handover. No claim of full assignment completion is justified. The revised default for permitted GPU experiments is Kaggle-first, with lightweight local development. Earlier local-first sections are historical where inconsistent with Section 37.
-
-> **Read this first.** The motivating assignment concerns retrieving appearances of a reference subject in previously recorded video, including appearances that occur before an informative observation becomes available. The executable prototype specified in this document is restricted to synthetic characters, non-human objects, and controlled recordings with consenting participants selected by an operator within the recording. It does not implement arbitrary external-portrait identification or following identifiable people through public surveillance footage. An additional, strictly separate consent-based one-to-one facial verification research experiment is discussed in Section 32; it is not connected to video trajectories or identity search. That limitation is deliberate and means the controlled prototype is not identical to the public-CCTV use case originally described. The professor should be told the exact scope, not led to believe the complete biometric task has been solved. The technical choices, benchmark targets and implementation instructions below apply to the controlled prototype. Research about person search is summarized at the level needed to establish context, not as a deployment recipe.
+> **Read this first.** The motivating assignment concerns retrieving appearances of a reference subject in previously recorded video, including appearances that occur before an informative observation becomes available. The executable prototype is restricted to synthetic characters, non-human objects, and controlled recordings with consenting participants, with the target selected by an operator inside the recording. It does not implement external-portrait identification or follow identifiable people through surveillance footage. The independent, consent-based one-to-one verification study in Section 32 is not connected to video trajectories or identity search.
 
 ---
 
@@ -31,14 +29,14 @@
 8. [New research and benchmark audit](#8-new-research-and-benchmark-audit)
 9. [Technical decisions and rationale](#9-technical-decisions-and-rationale)
 10. [Dataset plan](#10-dataset-plan)
-11. [Custom experiment and ground truth](#11-custom-experiment-and-ground-truth)
+11. [Evaluation clips and ground truth](#11-evaluation-clips-and-ground-truth)
 12. [System architecture](#12-system-architecture)
 13. [Video ingestion and timekeeping](#13-video-ingestion-and-timekeeping)
 14. [Controlled object-tracking model interface](#14-controlled-object-tracking-model-interface)
 15. [Results contract and presentation](#15-results-contract-and-presentation)
 16. [Training and transfer learning](#16-training-and-transfer-learning)
-17. [Local-first compute strategy](#17-local-first-compute-strategy)
-18. [Cloud escalation and portability](#18-cloud-escalation-and-portability)
+17. [Kaggle-first compute strategy](#17-kaggle-first-compute-strategy)
+18. [Other compute and portability](#18-other-compute-and-portability)
 19. [Evaluation protocol](#19-evaluation-protocol)
 20. [Performance targets and honest expectations](#20-performance-targets-and-honest-expectations)
 21. [Testing and engineering quality](#21-testing-and-engineering-quality)
@@ -50,15 +48,15 @@
 27. [Reference registry](#27-reference-registry)
 28. [Open decisions and final checklist](#28-open-decisions-and-final-checklist)
 29. [Execution contract and discovery gates](#29-execution-contract-and-discovery-gates)
-30. [Phase 0 detailed local inventory and zero-duplication policy](#30-phase-0-detailed-local-inventory-and-zero-duplication-policy)
+30. [Phase 0 inventory and zero-duplication policy](#30-phase-0-inventory-and-zero-duplication-policy)
 31. [Expanded implementation phases and release gates](#31-expanded-implementation-phases-and-release-gates)
 32. [Independent facial verification and abstention research](#32-independent-facial-verification-and-abstention-research)
 33. [Technical audit and requirement traceability](#33-technical-audit-and-requirement-traceability)
 34. [Evaluation and submission evidence package](#34-evaluation-and-submission-evidence-package)
 35. [Supplemental source registry and start notes](#35-supplemental-source-registry-and-start-notes)
 36. [Verified Kaggle environment and operating contract](#36-verified-kaggle-environment-and-operating-contract)
-37. [Current amendment: mandatory requirements, data permissions and Kaggle-first execution](#37-current-amendment-mandatory-requirements-data-permissions-and-kaggle-first-execution)
-38. [Final dataset-first and minimal-stack decision](#38-final-dataset-first-and-minimal-stack-decision)
+37. [Compulsory requirements and data permissions](#37-compulsory-requirements-and-data-permissions)
+38. [Dataset and stack decision](#38-dataset-and-stack-decision)
 39. [Facial recognition literature and evaluation addendum](#39-facial-recognition-literature-and-evaluation-addendum)
 
 ---
