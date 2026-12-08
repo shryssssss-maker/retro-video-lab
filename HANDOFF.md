@@ -4,7 +4,7 @@ Written 8 December 2026, updated at the end of Phase 2. It lets a new working se
 
 ## 1. Where things stand
 
-- **Phases 0 and 1 are done. Phase 2 is built and tested; the owner has not yet confirmed the overlay stills.** Phase 3 has not been proposed.
+- **Phases 0, 1 and 2 are done.** The owner confirmed the overlay stills on 9 December 2026.
 - Work is on branch `phase-2-media`, pushed. `phase-0-setup` is still the default branch.
 - No model has been run, trained or evaluated. There are no results.
 - The only install is the CPU-only project `.venv` (`requirements-dev.txt`). No project GPU job has been launched. No notebook has been pushed to Kaggle.
@@ -72,7 +72,7 @@ The portrait query, automatic face recognition and identity-to-body association 
 - Only the development videos (051, 144) are local. The others are in the three `MOTSynth_N.zip` archives named in the manifest.
 - The dataset server is slow; run long fetches in the background.
 - Phase 2 added the `retro/` package (decoding, timestamps, prediction format, scoring), `scripts/evaluate.py`, `scripts/verify_development.py` and `scripts/overlay.py`. None of it depends on a model or recognition method.
-- **Overlay check:** stills are in `artifacts/overlay/`. It must be confirmed by the owner before any validation run.
+- **Overlay check:** passed. Stills are in `artifacts/overlay/` (local only).
 - Owner's direction: keep building shared infrastructure and the synthetic-character prototype; CR-01 to CR-03 stay marked unresolved.
 - Next: present Phase 2 results, then propose Phase 3 (SAM 2.1 Base Plus on Kaggle, development sequences) and wait for approval.
 
@@ -124,7 +124,6 @@ python -I scripts/remote_zip.py get https://motchallenge.net/data/MOTSynth_mot_a
 
 - SAM 2 on Kaggle's Python 3.13 and PyTorch 2.11; precision on T4; real memory and speed.
 - PyAV on Kaggle.
-- The owner's visual confirmation of mask alignment.
 - Video of any sequence except 051 and 144 (annotations of the 10 selected sequences are checked).
 - Rockstar's GTA V terms for MOTSynth; current status of NIST FIVE and FRTE.
 - V2.5 wording was partly normalised by search-and-replace and has not been proofread end to end; fix awkward or stale sentences when found.

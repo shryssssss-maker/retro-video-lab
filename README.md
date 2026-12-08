@@ -6,7 +6,7 @@ Retrospective video segmentation and tracking: mark one subject in one frame, th
 
 ## Status
 
-Phase 1 (data splits) is done: sequences and targets are frozen in `manifests/segmentation-v1.json`. Phase 2 (decoding, timestamps, scoring) is built and tested, with a visual alignment check still to be confirmed. No model has been run, trained or evaluated, so there are no results.
+Phase 1 (data splits) is done: sequences and targets are frozen in `manifests/segmentation-v1.json`. Phase 2 (decoding, timestamps, scoring) is done, including a visual check that masks line up with the video. No model has been run, trained or evaluated, so there are no results.
 
 ## Plan
 
