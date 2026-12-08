@@ -54,7 +54,8 @@ class FrameStore:
         frame = self.data[index]
         out = np.empty(frame.shape, np.float32)
         for channel in range(3):
-            out[channel] = self.table[channel].take(frame[channel])
+            # 8-bit indices are always in range; "clip" only skips the check.
+            np.take(self.table[channel], frame[channel], out=out[channel], mode="clip")
         return out
 
     def __len__(self):
