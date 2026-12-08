@@ -18,7 +18,7 @@ HELD_OUT = (
 
 
 def dataset_root():
-    for depth in range(1, 5):
+    for depth in range(1, 8):
         for found in Path("/kaggle/input").glob("/".join(["*"] * depth)):
             if found.name == "valid" and (found / "JPEGImages").is_dir():
                 return found
