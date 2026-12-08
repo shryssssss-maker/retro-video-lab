@@ -42,6 +42,7 @@ CHECKPOINT_URL = (
 )
 CHECKPOINT_BYTES = 323_606_802
 CONFIG = "configs/sam2.1/sam2.1_hiera_b+.yaml"
+IMAGE_SIZE = 1024  # image_size in that config
 ARCHIVE_URL = "https://motchallenge.net/data/{}.zip"
 VIDEO_SHA256 = {  # of the copies checked in Phase 2
     "051": "0d3155f88189ba22b0a842ddc9306b00bdc01d2a398e22b02d7eb481503a7ee2",
@@ -239,17 +240,17 @@ def pip(run, arguments, env=None, timeout=300):
             return False
 
 
-def install(run):
-    """Add SAM 2 and its small dependencies without touching PyTorch."""
+def check_torch(before):
+    after = versions()
+    for name in ("torch", "torchvision"):
+        if after[name] != before[name]:
+            raise RuntimeError(f"{name} changed from {before[name]} to {after[name]}")
+    return after
+
+
+def install_dependencies(run):
+    """SAM 2's two small dependencies and the video decoder. PyTorch is untouched."""
     before = versions()
-    archive = run.work / "sam2.tar.gz"
-    run.summary["downloads"]["sam2_source"] = download(SAM2_URL, archive)
-    source = ["install", "-v", "--no-deps", "--no-build-isolation", str(archive)]
-    built = pip(
-        run, source, {"SAM2_BUILD_CUDA": "1", "SAM2_BUILD_ALLOW_ERRORS": "0"}
-    )
-    if not built and not pip(run, source, {"SAM2_BUILD_CUDA": "0"}):
-        raise RuntimeError("SAM 2 did not install; see pip.log")
     wanted = []
     if not importlib.util.find_spec("hydra"):
         wanted.append("hydra-core==1.3.2")
@@ -259,10 +260,21 @@ def install(run):
         wanted.append("av==19.0.2")
     if wanted and not pip(run, ["install", *wanted]):
         raise RuntimeError("dependencies did not install; see pip.log")
-    after = versions()
-    for name in ("torch", "torchvision"):
-        if after[name] != before[name]:
-            raise RuntimeError(f"{name} changed from {before[name]} to {after[name]}")
+    check_torch(before)
+    run.summary.update(versions_before=before, installed=wanted)
+
+
+def install_sam2(run):
+    """The pinned SAM 2, with its CUDA extension if it builds."""
+    before = run.summary["versions_before"]
+    archive = run.work / "sam2.tar.gz"
+    run.summary["downloads"]["sam2_source"] = download(SAM2_URL, archive)
+    source = ["install", "-v", "--no-deps", "--no-build-isolation", str(archive)]
+    built = pip(
+        run, source, {"SAM2_BUILD_CUDA": "1", "SAM2_BUILD_ALLOW_ERRORS": "0"}
+    )
+    if not built and not pip(run, source, {"SAM2_BUILD_CUDA": "0"}):
+        raise RuntimeError("SAM 2 did not install; see pip.log")
     extension = (
         subprocess.run(
             [sys.executable, "-c", "import torch; from sam2 import _C"],
@@ -272,35 +284,36 @@ def install(run):
         ).returncode
         == 0
     )
-    run.summary.update(
-        versions_before=before,
-        versions=after,
-        installed=wanted,
-        cuda_extension=extension,
-    )
+    run.summary.update(versions=check_torch(before), cuda_extension=extension)
 
 
 # --- tracking ----------------------------------------------------------------
 
 
-def jobs(run, records, videos, checkpoint):
-    args = run.args
+def producer(run):
+    """What the prediction files record about how they were made."""
     extension = "on" if run.summary["cuda_extension"] else "off"
-    producer = {
+    return {
         "name": "sam2.1_hiera_base_plus",
         "revision": (
             f"sam2 {SAM2_COMMIT}; weights sha256 "
             f"{run.summary['downloads']['checkpoint']['sha256']}; "
-            f"{args.precision}; cuda extension {extension}; code {args.code_commit}"
+            f"{run.args.precision}; cuda extension {extension}; "
+            f"code {run.args.code_commit}"
         ),
     }
+
+
+def jobs(run, records, videos, checkpoint, ready):
+    args = run.args
     common = {
         "manifest": str(dataset.MANIFEST),
         "config": CONFIG,
         "checkpoint": str(checkpoint),
+        "image_size": IMAGE_SIZE,
+        "wait_for": str(ready),
         "out": str(run.out),
         "deadline": args.started + args.limit - 40,
-        "producer": producer,
     }
     if args.mode == "full":
         return [
@@ -340,14 +353,17 @@ def jobs(run, records, videos, checkpoint):
 
 
 def track(run, queue):
-    """Run the jobs, one process per GPU, sampling memory until they finish."""
+    """Run the jobs, one process per GPU, sampling memory until they finish.
+
+    Runs beside the SAM 2 install, so it leaves the shared summary alone and
+    returns what it measured.
+    """
     gpus = len(gpu_memory_used())
     if not gpus:
         raise RuntimeError("no GPU visible")
     stop_at = run.args.started + run.args.limit - 10
     free, running, results = list(range(gpus)), {}, {}
     peaks = {"system_ram_used_bytes": 0, "gpu_memory_used_mib": [0] * gpus}
-    run.summary["peaks"] = peaks
     while queue or running:
         while queue and free:
             job, gpu = queue.pop(0), free.pop(0)
@@ -387,11 +403,16 @@ def track(run, queue):
             free.append(gpu)
             results[name] = process.returncode
             run.log(f"{name} ended with code {process.returncode}")
-            run.save()
         if time.time() >= stop_at and queue:
             run.log(f"time limit: not started {[job['name'] for job in queue]}")
             queue.clear()
-    run.summary["worker_exit_codes"] = results
+    return {"peaks": peaks, "worker_exit_codes": results}
+
+
+def tell_workers(path, message):
+    partial = path.with_suffix(".part")
+    partial.write_text(json.dumps(message))
+    partial.replace(path)
 
 
 def recover(run, records):
@@ -447,12 +468,13 @@ def main_steps(run):
         r["sequence"]: Background(fetch_video, r, videos[r["sequence"]])
         for r in records
     }
-    run.timed("install", install, run)
+    run.timed("install_dependencies", install_dependencies, run)
 
-    got = run.timed("wait_for_checkpoint", weights.value)
-    if got["bytes"] != CHECKPOINT_BYTES:
-        raise RuntimeError(f"checkpoint is {got['bytes']} bytes")
-    run.summary["downloads"]["checkpoint"] = got
+    def wait_for_videos():
+        for sequence, fetch in fetches.items():
+            run.summary["downloads"][f"video_{sequence}"] = fetch.value()
+
+    run.timed("wait_for_videos", wait_for_videos)
 
     def check_loader():
         done = subprocess.run(
@@ -471,20 +493,31 @@ def main_steps(run):
         if done.returncode:
             raise RuntimeError("frame preparation differs from the official loader")
 
-    run.timed("loader_check", check_loader)
-
-    def wait_for_videos():
-        for sequence, fetch in fetches.items():
-            run.summary["downloads"][f"video_{sequence}"] = fetch.value()
-
-    run.timed("wait_for_videos", wait_for_videos)
-
-    queue = jobs(run, records, videos, checkpoint)
-    run.producer = queue[0]["producer"]
+    # The workers decode their video now, while SAM 2 compiles, then wait.
+    ready = run.work / "ready.json"
+    ready.unlink(missing_ok=True)
+    workers = Background(
+        track, run, jobs(run, records, videos, checkpoint, ready)
+    )
+    run.producer = None
     try:
-        run.timed("tracking", track, run, queue)
+        run.timed("install_sam2", install_sam2, run)
+        got = run.timed("wait_for_checkpoint", weights.value)
+        if got["bytes"] != CHECKPOINT_BYTES:
+            raise RuntimeError(f"checkpoint is {got['bytes']} bytes")
+        run.summary["downloads"]["checkpoint"] = got
+        run.timed("loader_check", check_loader)
+        run.producer = producer(run)
+        tell_workers(ready, {"producer": run.producer})
+        run.timed("tracking", workers.value)
+    except Exception as error:
+        if not ready.exists():
+            tell_workers(ready, {"abort": str(error)})
+        raise
     finally:
-        if args.mode == "full":
+        workers.join()
+        run.summary.update(workers.result or {})
+        if args.mode == "full" and run.producer:
             recover(run, records)
         run.summary["workers"] = [
             json.loads(path.read_text())

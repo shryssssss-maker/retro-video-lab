@@ -7,6 +7,7 @@ backward in one session, as in SAM 2's own demo. No ground truth is read.
 """
 
 import contextlib
+import importlib
 import json
 import sys
 import time
@@ -25,9 +26,14 @@ from retro import dataset, journal, predictions  # noqa: E402
 
 def mask_runs(mask):
     """Foreground [start, end) offsets of a height x width mask, column by column."""
-    flat = mask.ravel(order="F").astype(np.int8)
+    columns = np.flatnonzero(mask.any(axis=0))
+    if not columns.size:
+        return []
+    # Only the columns the mask touches need reading; the rest are empty.
+    left, right = int(columns[0]), int(columns[-1]) + 1
+    flat = mask[:, left:right].ravel(order="F").astype(np.int8)
     edges = np.flatnonzero(np.diff(flat, prepend=0, append=0))
-    return edges.reshape(-1, 2).tolist()
+    return (edges + left * mask.shape[0]).reshape(-1, 2).tolist()
 
 
 def prompt_box(target):
@@ -201,8 +207,24 @@ def agreement(first, second):
     }
 
 
+def wait_for(path, deadline):
+    """What the setup process writes once SAM 2 is installed and checked."""
+    while not path.exists():
+        if time.time() > deadline:
+            raise TimeoutError("setup did not finish in time")
+        time.sleep(1)
+    message = json.loads(path.read_text())
+    if "abort" in message:
+        raise RuntimeError(f"setup failed: {message['abort']}")
+    importlib.invalidate_caches()  # packages installed since this process began
+    return message
+
+
 def run_job(job, make_tracker=Sam2Tracker):
-    """Run every target of one job and keep a stats file current."""
+    """Run every target of one job and keep a stats file current.
+
+    Frames are decoded first, so that can happen while SAM 2 is still installing.
+    """
     out = Path(job["out"])
     out.mkdir(parents=True, exist_ok=True)
     stats_path = out / f"stats_{job['name']}.json"
@@ -216,14 +238,17 @@ def run_job(job, make_tracker=Sam2Tracker):
     targets = {t["mask_track_id"]: t for t in record["targets"]}
 
     started = time.perf_counter()
-    tracker = make_tracker(job["config"], job["checkpoint"])
-    stats["model_load_seconds"] = round(time.perf_counter() - started, 3)
-
-    started = time.perf_counter()
-    store = FrameStore.from_video(job["video"], tracker.image_size, job["frames"])
+    store = FrameStore.from_video(job["video"], job["image_size"], job["frames"])
     stats["frame_load_seconds"] = round(time.perf_counter() - started, 3)
     stats["frame_store_bytes"] = store.data.nbytes
-    tracker.use_frames(store)
+
+    if job.get("wait_for"):
+        job = {**job, **wait_for(Path(job["wait_for"]), job["deadline"])}
+
+    started = time.perf_counter()
+    tracker = make_tracker(job["config"], job["checkpoint"])
+    stats["model_load_seconds"] = round(time.perf_counter() - started, 3)
+    tracker.use_frames(store)  # refuses a store built for another input size
     probe = job["probe"]
     if not probe:
         base = store.times[0].time_base
@@ -244,7 +269,7 @@ def run_job(job, make_tracker=Sam2Tracker):
             name = f"{job['sequence']}_{mask_id}"
             if probe:
                 name = f"probe_{name}_{precision}"
-            need = per_frame * len(store) * 1.1 if per_frame and not probe else 0
+            need = per_frame * len(store) * 1.02 if per_frame and not probe else 0
             if time.time() + need > job["deadline"]:
                 stats["skipped"].append(
                     {"mask_track_id": mask_id, "reason": "not enough time left"}
