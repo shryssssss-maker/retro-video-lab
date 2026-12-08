@@ -19,3 +19,6 @@
 | S2 | Evaluation protocol 0.2: box prompt, reference frame near the middle of the target's visible span, 100-pixel minimum area, up to 3 targets per clip | Fixed before any validation run. 0.1 left 1 eligible track of 61 on clip 051 |
 | S3 | Sequence 051 is development only | Opened during setup |
 | S4 | Public GitHub repository, small commits pushed as work proceeds (owner's request) | Datasets, weights, credentials and the untouched V2.4 file stay out |
+| S5 | Protocol 1.0, with the overlay check as a Phase 2 exit condition before any validation run (approved with Phase 1) | Selection needs no decoded video; the check still precedes any result that depends on it |
+| S6 | ID-link rule tightened to `mask ID = 2000 + box ID`, no repeats, and selection restarted (not separately approved) | The first wording let shared `10000` IDs pass as box 0 |
+| S7 | Sequences with that defect are rejected, not repaired | No reliable way to assign those masks; leaves a bias toward less crowded scenes |
