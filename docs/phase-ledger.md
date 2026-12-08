@@ -7,22 +7,21 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 | 0 Environment, data access, scope | `passed` (8 December 2026) | `environment.md`, `data-provenance.md`, `requirements.md`, `evaluation-protocol.md` 0.2 |
 | 1 Data protocol and splits | `passed` (8 December 2026) | `evaluation-protocol.md` 1.0, `manifests/segmentation-v1.json`, `data-provenance.md` |
 | 2 Media and evaluator | `passed` (9 December 2026) | `phase-2-results.md`, `evaluation-protocol.md` 1.1 |
-| 3 SAM 2.1 Base Plus test | `awaiting_approval` | Plan below |
-| 4–10 | `not_started` | |
+| 3 SAM 2.1 Base Plus test | `awaiting_approval`: run and scored, stills need the owner's eyes | `phase-3-results.md` |
+| 4 Retrospective workflow and demonstration | `awaiting_approval` | Plan below |
+| 5–10 | `not_started` | |
 
 ## Blockers
 
 | Blocker | Blocks |
 |---|---|
 | CR-01 to CR-03 unmet; professor not asked whether a partial deliverable is acceptable | Any claim of completing the assignment |
-| Deadline unknown | Scheduling |
+| Deadline: 10 December 2026, 4 PM (owner's local time). What must be handed in is not yet confirmed | Scope of the remaining work |
 | Training requirement unknown | Phase 7 |
 
 ## Open technical risks
 
-- SAM 2 on Python 3.13 and PyTorch 2.11, and precision on T4: untested.
-- Memory and speed: unmeasured.
-- PyAV on Kaggle: not checked (it passes the tests on Linux with Python 3.13 in CI).
+- Development accuracy is low: the model often follows a different person after the target leaves (`phase-3-results.md`).
 - Ground truth can miss a subject at the picture border; several prompt frames show a mostly hidden subject (`phase-2-results.md`).
 - Selected sequences lean toward less crowded scenes (see `evaluation-protocol.md`).
 
@@ -38,7 +37,24 @@ Statuses: `not_started`, `awaiting_approval`, `in_progress`, `blocked`, `passed`
 - Two runs gave a byte-identical manifest; 051 again gives 20 eligible tracks of 61.
 - Annotation transfer was about 222 MB compressed (414 MB unpacked), against an estimate of about 70 MB. No video, install or GPU run.
 
-## Phase 3 plan (proposed 9 December 2026, not yet approved)
+## Phase 4 plan (proposed 9 December 2026, not yet approved)
+
+**Objective:** by the deadline, one runnable demonstration of the supported workflow with an honest report. No new model, download or training.
+
+1. **One command** that takes a development video, a frame and a box drawn by hand, and produces the prediction file, an annotated clip and a list of earlier and later appearance times. The model step runs on Kaggle; the rest on the laptop.
+2. **An invalid-input case** (box outside the picture, frame out of range) that fails with a clear message.
+3. **A short report** of what is met and unmet, the Phase 3 figures and the failure cases, for the professor.
+
+| Resource | Amount |
+|---|---|
+| GPU | None, if the Phase 3 predictions are used for the demonstration. A live run from a new box needs about 0.15 h and separate approval |
+| Downloads | None |
+
+**Done when:** the command runs on a stored prediction, the clip plays, and the report states CR-01 to CR-03 as unmet.
+
+**Not in this plan:** the portrait query, face recognition and identity linking. A prototype of those needs a separate decision, including a change to the rule that keeps face matching apart from tracking.
+
+## Phase 3 plan (approved 9 December 2026; outcome and deviations in `phase-3-results.md`)
 
 **Objective:** run SAM 2.1 Base Plus on the 6 development targets on one Kaggle T4, and measure scores, speed and memory. These are development numbers for a manually prompted component, not results for the assignment.
 

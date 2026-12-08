@@ -9,8 +9,8 @@
 | CR-01 | Accept an external portrait of a person as the query | **Unmet** | No design in this project |
 | CR-02 | Automatically recognise that face in the recording, with an inconclusive state | **Unmet** | The optional two-image study is a different experiment |
 | CR-03 | Automatically link the identity to the matching body track | **Unmet** | No design in this project |
-| AR-04 | Report earlier and later appearances, including without a visible face | Not built | Demonstrable only for a manually selected target |
-| AR-05 | Masks, source timestamps and clips | Not built | Same limit |
+| AR-04 | Report earlier and later appearances, including without a visible face | Partial | Only for a manually selected target, and with low development accuracy |
+| AR-05 | Masks, source timestamps and clips | Partial | Masks and timestamps exist for manually selected targets; the clip is a hand-assembled demo |
 
 Manual target selection is accepted **only** to test the segmentation component. It does not satisfy CR-01 to CR-03, and no result from it is person-search accuracy.
 
@@ -21,6 +21,8 @@ Manual target selection is accepted **only** to test the segmentation component.
 - Keep CR-01 to CR-03 marked unresolved; do not remove them or describe them as implemented.
 
 Phase 2 added decoding, timestamps, a prediction format and an evaluator. None of it recognises anyone, so CR-01 to CR-03 are unchanged. The prediction format records how the target was chosen, and only `manual_prompt` is accepted.
+
+**Phase 3 (9 December 2026):** SAM 2.1 ran from hand-marked boxes (taken from ground truth). Its figures measure segmentation of a chosen subject only. CR-01 to CR-03 are unchanged and **unmet**.
 
 ## What a demonstration may claim
 
