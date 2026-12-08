@@ -9,7 +9,8 @@
   "enable_tpu": false,
   "enable_internet": true,
   "dataset_sources": [
-    "lingyihong/longterm-vos"
+    "lingyihong/longterm-vos",
+    "namisanajahraisa/davis-2017-trainval-480p"
   ],
   "kernel_sources": [],
   "competition_sources": [],
