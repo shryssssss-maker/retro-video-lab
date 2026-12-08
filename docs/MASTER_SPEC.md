@@ -1275,7 +1275,7 @@ No X/Twitter link is included as a validated technical reference because no suff
 | Is training or fine-tuning required? | Unknown |
 | Does SAM 2.1 Base Plus run on Kaggle's Python 3.13 / PyTorch 2.11, and in what precision on T4? | Untested |
 | Actual peak memory and speed? | Unmeasured |
-| What do MOTSynth masks cover, and do IDs and frame numbers agree across files? | To confirm in Phase 1 |
+| Do masks align visually with decoded frames? | IDs, frame numbering and visible-only coverage checked on sequence 051 (`docs/data-provenance.md`); overlay pending in Phase 2 |
 | Which sequences form each split? | Phase 1 |
 | Do Rockstar's GTA V terms add conditions? | Unverified |
 | Is SENTRY's 87.0 J&F in a primary table? | Unverified; not used |
