@@ -23,7 +23,7 @@ print("exit code", process.wait())
 
 arms, hours, commit, out = sys.argv[1], sys.argv[2], sys.argv[3], Path(sys.argv[4])
 out.mkdir(parents=True, exist_ok=True)
-slug = "retro-people"
+slug = sys.argv[5] if len(sys.argv) > 5 else "retro-people"
 notebook = {
     "cells": [
         {
