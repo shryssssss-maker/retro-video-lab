@@ -373,8 +373,8 @@ def follow(segmenter, sequence_path, name, frame, body):
     return video, path
 
 
-def track_matches(checkpoint):
-    """Follow every match of the evaluation queries and score it end to end."""
+def track_matches(checkpoint, limit=8):
+    """Follow a sample of the evaluation matches and score them end to end."""
     from retro import predictions
 
     report = json.loads((OUT / "recognition.json").read_text())
@@ -382,9 +382,20 @@ def track_matches(checkpoint):
     truth = {s: dataset.load_ground_truth(r) for s, r in records.items()}
     segmenter = Segmenter(checkpoint)
     units, rows = [], []
-    matched = [q for q in report["queries"] if q["outcome"] == "matched"]
-    matched.sort(key=lambda q: (q["split"] != "evaluation", q["searched_video"]))
-    for q in matched:
+    matched = [
+        q
+        for q in report["queries"]
+        if q["outcome"] == "matched" and q["split"] == "evaluation"
+    ]
+    # A seeded sample, so wrong and right matches are taken as they come.
+    matched.sort(
+        key=lambda q: hashlib.sha256(
+            f"{SEED}:{q['character']}:{q['searched_video']}".encode()
+        ).hexdigest()
+    )
+    sample = sorted(matched[:limit], key=lambda q: q["searched_video"])
+    print(f"following {len(sample)} of {len(matched)} evaluation matches", flush=True)
+    for q in sample:
         sequence = q["searched_video"]
         character = int(q["character"].split("_")[1])
         name = f"q_{q['character']}_in_{sequence}"
@@ -428,6 +439,7 @@ def track_matches(checkpoint):
         )
     result = {
         "scope": SCOPE,
+        "matches_available": len(matched),
         "queries": rows,
         "evaluation_matches_aggregate": aggregate(units) if units else None,
     }
