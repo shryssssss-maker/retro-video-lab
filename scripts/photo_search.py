@@ -475,8 +475,8 @@ def query(portrait, video_file, checkpoint, out_name):
     info = export.probe(video_file)
     body = search.body_box(decision.box, info.width, info.height)
     segmenter = Segmenter(checkpoint)
-    video, path = follow(segmenter, video_file, out_name, decision.frame, body)
-    export.export(video, path, OUT / "export" / out_name)
+    _, path = follow(segmenter, video_file, out_name, decision.frame, body)
+    export.export(video_file, path, OUT / "export" / out_name)
     print(f"annotated video and clips: {OUT / 'export' / out_name}")
 
 
