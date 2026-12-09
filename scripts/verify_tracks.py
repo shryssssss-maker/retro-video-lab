@@ -21,7 +21,7 @@ OUT = ROOT / "artifacts" / "search"
 H, W = dataset.HEIGHT, dataset.WIDTH
 
 
-def evidence_for(frames, faces, reference):
+def evidence_for(frames, faces, reference, height=H):
     """{frame: best similarity of a face lying inside the mask}."""
     found = {}
     for face in faces:
@@ -29,7 +29,7 @@ def evidence_for(frames, faces, reference):
         if not runs:
             continue
         x, y, w, h = face.box
-        area = [(c * H + y, c * H + y + h) for c in range(x, x + w)]
+        area = [(c * height + y, c * height + y + h) for c in range(x, x + w)]
         if masks.intersection(area, runs) >= 0.5 * w * h:
             value = search.similarity(reference, face.embedding)
             found[face.frame] = max(value, found.get(face.frame, -1.0))

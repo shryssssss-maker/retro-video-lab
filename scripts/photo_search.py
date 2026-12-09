@@ -460,34 +460,90 @@ def track_matches(checkpoint, limit=8):
     (OUT / "end_to_end.json").write_text(json.dumps(result, indent=1))
 
 
-def query(portrait, video_file, checkpoint, out_name):
+def recheck(path, faces, reference, accept, match_frame, height, width):
+    """Drop tracked frames whose face does not match the reference.
+
+    Writes <name>.checked.jsonl next to the track and returns its path and the
+    number of frames kept out of the frames that had a mask.
+    """
+    from retro import predictions
+    from verify_tracks import evidence_for
+
+    header, items = predictions.read(path)
+    frames = predictions.validate(
+        header, items, expected={}, frame_count=len(items), height=height, width=width
+    )
+    seen = evidence_for(frames, faces, reference, height)
+    visible = [i for i, f in enumerate(frames) if f.runs]
+    kept = search.verify(visible, seen, accept, match_frame)
+    checked = [
+        item
+        if item["status"] != "visible_prediction" or i in kept
+        else {
+            "frame": item["frame"],
+            "pts": item["pts"],
+            "t_us": item["t_us"],
+            "status": "uncertain",
+        }
+        for i, item in enumerate(items)
+    ]
+    out = path.with_name(path.name.replace(".jsonl", ".checked.jsonl"))
+    predictions.write(out, header, checked)
+    return out, len(kept), len(visible)
+
+
+def query(portrait, video_file, checkpoint, out_name, result_file=None):
     """The whole product path for one reference image."""
     import cv2
 
     from retro import export
+
+    def finish(result):
+        print(json.dumps(result, indent=1))
+        if result_file:
+            Path(result_file).write_text(json.dumps(result, indent=1))
 
     models = FaceModels()
     image = cv2.imread(str(portrait))
     if image is None:
         raise SystemExit("the reference image cannot be read")
     threshold = json.loads((OUT / "recognition.json").read_text())["accept_threshold"]
+    print("stage: reading the portrait", flush=True)
     reference = models.portrait(image)
+    print("stage: looking for faces in the video", flush=True)
     faces = [
         search.Face(r["frame"], tuple(r["box"]), r["score"], tuple(r["embedding"]))
         for r in index_video(video_file, models)
     ]
     decision = search.search(reference, faces, threshold)
-    print(json.dumps(decision.__dict__, indent=1))
     if decision.outcome != "matched":
+        finish({"outcome": decision.outcome, "reason": decision.reason})
         return
     info = export.probe(video_file)
     body = search.body_box(decision.box, info.width, info.height)
+    print("stage: following the person", flush=True)
     segmenter = Segmenter(checkpoint)
     _, path = follow(
         segmenter, video_file, out_name, decision.frame, body, decision.box
     )
-    export.export(video_file, path, OUT / "export" / out_name)
-    print(f"annotated video and clips: {OUT / 'export' / out_name}")
+    print("stage: checking the face along the way", flush=True)
+    checked, kept, seen = recheck(
+        path, faces, reference, threshold, decision.frame, info.height, info.width
+    )
+    print("stage: writing the video and clips", flush=True)
+    folder = OUT / "export" / out_name
+    export.export(video_file, checked, folder)
+    finish(
+        {
+            "outcome": "matched",
+            "reason": decision.reason,
+            "similarity": decision.similarity,
+            "match_frame": decision.frame,
+            "frames_followed": seen,
+            "frames_kept_after_check": kept,
+            "folder": str(folder),
+        }
+    )
 
 
 def main():
@@ -498,6 +554,7 @@ def main():
     parser.add_argument("--portrait")
     parser.add_argument("--video")
     parser.add_argument("--name", default="query")
+    parser.add_argument("--result")
     parser.add_argument("--limit", type=int, default=8)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -514,7 +571,7 @@ def main():
     elif args.command == "track":
         track_matches(args.checkpoint, args.limit)
     else:
-        query(args.portrait, args.video, args.checkpoint, args.name)
+        query(args.portrait, args.video, args.checkpoint, args.name, args.result)
 
 
 if __name__ == "__main__":

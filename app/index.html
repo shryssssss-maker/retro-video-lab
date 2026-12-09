@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Photo search prototype</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#222}
+ .note{background:#fff7e0;border:1px solid #e8d38a;padding:.6rem .8rem;border-radius:6px;font-size:.9rem}
+ label{display:block;margin:.8rem 0 .2rem;font-weight:600}
+ button{margin-top:1rem;padding:.5rem 1.2rem;font-size:1rem}
+ table{border-collapse:collapse;margin-top:.5rem}td,th{border:1px solid #ccc;padding:.25rem .7rem;text-align:left}
+ video{width:100%;margin-top:.5rem;background:#000}
+ #out{margin-top:1.5rem}.bad{color:#a00}
+</style>
+<h1>Find a person in a video</h1>
+<p class="note">Prototype for <b>computer-generated characters only</b>. It is not validated on real people or real footage. Portraits taken from the same recording as the video make the test easier than a real search.</p>
+<form id="f">
+ <label>Portrait</label><input type="file" name="portrait" accept="image/*" required>
+ <label>Video: choose a sample</label><select name="sample" id="samples"></select>
+ <label>or upload a video</label><input type="file" name="video" accept="video/*">
+ <br><button>Search</button>
+</form>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');
+fetch('/api/samples').then(r=>r.json()).then(l=>{
+ document.getElementById('samples').innerHTML=l.map(s=>`<option>${s}</option>`).join('')});
+document.getElementById('f').onsubmit=async e=>{
+ e.preventDefault();
+ out.textContent='Starting...';
+ const r=await fetch('/api/search',{method:'POST',body:new FormData(e.target)});
+ if(!r.ok){out.innerHTML='<span class=bad>'+await r.text()+'</span>';return}
+ poll((await r.json()).id);
+};
+async function poll(id){
+ const j=await (await fetch('/api/jobs/'+id)).json();
+ if(j.state==='running'){out.textContent='Working: '+(j.stage||'starting')+' ...';setTimeout(()=>poll(id),2000);return}
+ if(j.state==='failed'){out.innerHTML='<p class=bad>Failed.</p><pre>'+j.error.replace(/</g,'&lt;')+'</pre>';return}
+ const r=j.result;
+ if(r.outcome!=='matched'){out.innerHTML='<h2>Inconclusive</h2><p>No face in the video is a convincing match for this portrait.</p><p>'+r.reason+'</p>';return}
+ out.innerHTML=`<h2>Match found</h2>
+  <p>Face similarity ${r.similarity.toFixed(2)}. The system checked the face along the way and kept
+  ${r.frames_kept_after_check} of ${r.frames_followed} followed frames. Times below are inferred by the
+  tracker, not read from the scene.</p>
+  <video controls src="${j.video}"></video>
+  <h3>Appearances</h3>
+  <table><tr><th>From</th><th>To</th><th>Clip</th></tr>`+
+  j.appearances.map(a=>`<tr><td>${a.from}</td><td>${a.to}</td><td><a href="/files/${id}/${a.clip}">${a.clip}</a></td></tr>`).join('')+
+  `</table><p><a href="${j.csv}">Download timestamps (CSV)</a></p>`;
+}
+</script>
