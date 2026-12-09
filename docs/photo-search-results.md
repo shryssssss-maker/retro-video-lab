@@ -43,16 +43,16 @@ Share of matches where the prompt-frame mask overlaps the matched person's true 
 
 ## End to end
 
-A seeded sample of 8 of the 29 held-back matches (7 recognised correctly, 1 wrongly), whole 90 s videos, protocol 1.1 at IoU 0.5, scored against the **queried** character.
+All 29 held-back matches (19 recognised correctly, 10 wrongly), whole 90 s videos, protocol 1.1 at IoU 0.5, scored against the **queried** character. Wrong recognitions count as failures.
 
 | | Precision | Recall | F1 | Wrong-subject rate |
 |---|---:|---:|---:|---:|
-| Tracking alone | 0.084 | 0.359 | 0.137 | 0.756 |
-| With the face re-check | 0.559 | 0.280 | 0.373 | 0.187 |
+| Tracking alone | 0.069 | 0.214 | 0.104 | 0.640 |
+| With the face re-check | 0.362 | 0.171 | 0.232 | 0.306 |
 
-Per query F1 with the re-check: 0.80, 0.60, 0.55, 0.32, 0.28, 0.13, 0.00, 0.00.
+10 of 29 queries score zero after the re-check (the match was on the wrong person or no frames survived).
 
-The re-check rule was written after seeing the first two tracked queries, so it is not an untouched test of that rule. Frames it rejects are reported as `uncertain`, not removed.
+The re-check rule was written after seeing the first two tracked queries, so it is not an untouched test of that rule. Frames it rejects are reported as `uncertain`, not removed. An earlier 8-query sample gave F1 0.373; the full set is the number to use.
 
 ## Failures
 
