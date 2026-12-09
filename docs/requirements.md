@@ -24,7 +24,7 @@ Phase 2 added decoding, timestamps, a prediction format and an evaluator. None o
 
 **Phase 3 (9 December 2026):** SAM 2.1 ran from hand-marked boxes (taken from ground truth). Its figures measure segmentation of a chosen subject only. CR-01 to CR-03 are unchanged and **unmet**.
 
-**Photo-search prototype (9 December 2026, `photo-search-results.md`).** A reference portrait now automatically selects a character, links the face to a body without renderer data, and tracks it, **only for computer-generated characters in two development videos, with portraits cropped from the same recording**, and with low accuracy (19 of 36 correct identifications; end-to-end F1 0.37 on 8 sampled matches).
+**Photo-search prototype (9 December 2026, `photo-search-results.md`).** A reference portrait now automatically selects a character, links the face to a body without renderer data, and tracks it, **only for computer-generated characters in two development videos, with portraits cropped from the same recording**, and with low accuracy (19 of 36 correct identifications; end-to-end F1 0.24 on all 29 held-back matches; see `final-report.md`).
 
 | ID | State after the prototype |
 |---|---|
