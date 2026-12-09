@@ -69,6 +69,17 @@ def test_stretch_gate_drops_a_stretch_kept_by_a_chance_hit():
     assert set(range(0, 40)) <= gated
 
 
+def test_anchor_floor_keeps_the_match_stretch_when_the_head_turns():
+    visible = range(0, 200)
+    # a clear face at the match, then weak profile faces as the person turns away
+    evidence = {5: 0.8, 60: 0.27, 80: 0.25, 150: 0.05}
+    plain = search.verify(visible, evidence, 0.35, match_frame=5)
+    floor = search.verify(visible, evidence, 0.35, match_frame=5, anchor_floor=0.2)
+    assert 70 not in plain
+    assert 70 in floor and 90 in floor
+    assert 190 not in floor  # a clearly different face still cuts it
+
+
 def test_verify_keeps_only_the_match_stretch_without_faces():
     visible = [*range(0, 10), *range(50, 60)]
     assert search.verify(visible, {}, 0.35, match_frame=3) == set(range(10))

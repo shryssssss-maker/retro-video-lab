@@ -108,7 +108,9 @@ def chains(faces, max_gap=10, min_overlap=0.3):
     return out
 
 
-def verify(visible, evidence, accept, match_frame, window=20, stretch_gate=None):
+def verify(
+    visible, evidence, accept, match_frame, window=20, stretch_gate=None, anchor_floor=None
+):
     """Which tracked frames still show the matched person?
 
     visible: frames that have a mask. evidence: {frame: best similarity of a
@@ -121,6 +123,11 @@ def verify(visible, evidence, accept, match_frame, window=20, stretch_gate=None)
     stretch_gate: if given, a stretch that does not contain the match is also
     dropped unless the median similarity of its faces reaches this value, so a
     few chance hits on a wrong person cannot keep a whole stretch.
+
+    anchor_floor: if given, the stretch that contains the match uses this lower
+    bar instead of `accept`. The tracker followed that person continuously from
+    the match, so a turned head (low similarity) is not evidence of someone else;
+    only a clearly different face (below the floor) cuts the stretch.
     """
     stretches = []
     for frame in sorted(visible):
@@ -139,10 +146,13 @@ def verify(visible, evidence, accept, match_frame, window=20, stretch_gate=None)
             values = sorted(evidence[f] for f in seen)
             if values[len(values) // 2] < stretch_gate:
                 continue
+        bar = accept
+        if anchor_floor is not None and match_frame in stretch:
+            bar = anchor_floor
         for frame in stretch:
             near = [f for f in seen if abs(f - frame) <= window]
             near = near or [min(seen, key=lambda f: abs(f - frame))]
-            if any(evidence[f] >= accept for f in near):
+            if any(evidence[f] >= bar for f in near):
                 kept.add(frame)
     return kept
 

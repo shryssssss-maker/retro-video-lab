@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_SIDE = 2000  # longest side the face detector looks at (1920 x 1080 video is untouched)
 sys.path[:0] = [str(ROOT), str(ROOT / "kaggle" / "phase3")]
 
 import numpy as np  # noqa: E402
@@ -57,9 +58,20 @@ class FaceModels:
         )
 
     def detect(self, bgr):
-        self.detector.setInputSize((bgr.shape[1], bgr.shape[0]))
-        found = self.detector.detect(bgr)[1]
-        return [] if found is None else list(found)
+        # The detector misses faces in very large pictures (phone photos), so
+        # look at a copy no larger than MAX_SIDE and map the result back.
+        shrink = min(1.0, MAX_SIDE / max(bgr.shape[:2]))
+        image = bgr if shrink == 1.0 else self.cv2.resize(bgr, None, fx=shrink, fy=shrink)
+        self.detector.setInputSize((image.shape[1], image.shape[0]))
+        found = self.detector.detect(image)[1]
+        if found is None:
+            return []
+        rows = []
+        for row in found:
+            row = row.copy()
+            row[:14] /= shrink
+            rows.append(row)
+        return rows
 
     def embed(self, bgr, row):
         aligned = self.recognizer.alignCrop(bgr, row)
@@ -462,6 +474,7 @@ def track_matches(checkpoint, limit=8, split="evaluation"):
 
 # Chosen on the calibration matches (scripts/tune_recheck.py), then frozen.
 STRETCH_GATE = 0.30
+ANCHOR_FLOOR = -1.0  # the stretch the tracker followed unbroken from the match is kept whole
 
 
 def recheck(path, faces, reference, accept, match_frame, height, width):
@@ -480,7 +493,8 @@ def recheck(path, faces, reference, accept, match_frame, height, width):
     seen = evidence_for(frames, faces, reference, height)
     visible = [i for i, f in enumerate(frames) if f.runs]
     kept = search.verify(
-        visible, seen, accept, match_frame, stretch_gate=STRETCH_GATE
+        visible, seen, accept, match_frame, stretch_gate=STRETCH_GATE,
+        anchor_floor=ANCHOR_FLOOR,
     )
     checked = [
         item
@@ -498,7 +512,33 @@ def recheck(path, faces, reference, accept, match_frame, height, width):
     return out, len(kept), len(visible)
 
 
-def query(portrait, video_file, checkpoint, out_name, result_file=None):
+# Chosen on the calibration matches, then frozen.
+COLOUR_BAR = 0.70
+
+
+def colour_guard(path, video_file, match_frame, height, width):
+    """Drop tracked frames whose clothing colours differ from the matched body."""
+    from appearance import similarities, smooth
+    from retro import predictions
+
+    header, items = predictions.read(path)
+    frames = predictions.validate(
+        header, items, expected={}, frame_count=len(items), height=height, width=width
+    )
+    look = smooth(similarities(video_file, frames, match_frame, height, width), len(items))
+    kept = {i for i, f in enumerate(frames) if f.runs and look.get(i, 1.0) >= COLOUR_BAR}
+    checked = [
+        item
+        if item["status"] != "visible_prediction" or i in kept
+        else {"frame": item["frame"], "pts": item["pts"], "t_us": item["t_us"], "status": "uncertain"}
+        for i, item in enumerate(items)
+    ]
+    out = path.with_name(path.name.replace(".jsonl", ".colour.jsonl"))
+    predictions.write(out, header, checked)
+    return out, len(kept), sum(1 for f in frames if f.runs)
+
+
+def query(portrait, video_file, checkpoint, out_name, result_file=None, mode="follow"):
     """The whole product path for one reference image."""
     import cv2
 
@@ -529,16 +569,60 @@ def query(portrait, video_file, checkpoint, out_name, result_file=None):
     body = search.body_box(decision.box, info.width, info.height)
     print("stage: following the person", flush=True)
     segmenter = Segmenter(checkpoint)
+    from retro import predictions
+
+    def visible_frames(track):
+        return sum(
+            i["status"] == "visible_prediction" for i in predictions.read(track)[1]
+        )
+
     _, path = follow(
         segmenter, video_file, out_name, decision.frame, body, decision.box
     )
-    print("stage: checking the face along the way", flush=True)
-    checked, kept, seen = recheck(
-        path, faces, reference, threshold, decision.frame, info.height, info.width
+    best, best_count = path, visible_frames(path)
+    # A bad starting frame can lose the person at once: try other frames where the
+    # face matches well, far from the ones already used, and keep the longest track.
+    tried = [decision.frame]
+    ranked = sorted(
+        (f for f in faces if search.similarity(reference, f.embedding) >= threshold),
+        key=lambda f: -search.similarity(reference, f.embedding),
     )
+    while best_count < 0.5 * len(info.times) and len(tried) < 4:
+        pick = next(
+            (f for f in ranked if all(abs(f.frame - t) >= 150 for t in tried)), None
+        )
+        if pick is None:
+            break
+        tried.append(pick.frame)
+        print(f"stage: the first start lost the person, trying frame {pick.frame}", flush=True)
+        _, other = follow(
+            segmenter, video_file, f"{out_name}_a{len(tried)}", pick.frame,
+            search.body_box(pick.box, info.width, info.height), pick.box,
+        )
+        count = visible_frames(other)
+        if count > best_count:
+            best, best_count = other, count
+    path = best
+    check = mode == "faces"
+    if mode == "faces":
+        print("stage: checking the face along the way", flush=True)
+        path, kept, seen = recheck(
+            path, faces, reference, threshold, decision.frame, info.height, info.width
+        )
+    elif mode == "clothes":
+        print("stage: checking the clothing colours along the way", flush=True)
+        path, kept, seen = colour_guard(
+            path, video_file, decision.frame, info.height, info.width
+        )
+    else:
+        # Once the body is identified it is followed from start to end.
+        from retro import predictions
+
+        _, items = predictions.read(path)
+        seen = kept = sum(i["status"] == "visible_prediction" for i in items)
     print("stage: writing the video and clips", flush=True)
     folder = OUT / "export" / out_name
-    export.export(video_file, checked, folder)
+    export.export(video_file, path, folder)
     finish(
         {
             "outcome": "matched",
@@ -547,6 +631,7 @@ def query(portrait, video_file, checkpoint, out_name, result_file=None):
             "match_frame": decision.frame,
             "frames_followed": seen,
             "frames_kept_after_check": kept,
+            "mode": mode,
             "folder": str(folder),
         }
     )
@@ -561,6 +646,7 @@ def main():
     parser.add_argument("--video")
     parser.add_argument("--name", default="query")
     parser.add_argument("--result")
+    parser.add_argument("--mode", default="follow", choices=("follow", "clothes", "faces"))
     parser.add_argument("--limit", type=int, default=8)
     parser.add_argument("--split", default="evaluation")
     args = parser.parse_args()
@@ -578,7 +664,7 @@ def main():
     elif args.command == "track":
         track_matches(args.checkpoint, args.limit, args.split)
     else:
-        query(args.portrait, args.video, args.checkpoint, args.name, args.result)
+        query(args.portrait, args.video, args.checkpoint, args.name, args.result, args.mode)
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ from verify_tracks import evidence_for, reference_embeddings  # noqa: E402
 OUT = ROOT / "artifacts" / "search"
 H, W = dataset.HEIGHT, dataset.WIDTH
 GATES = [None, 0.30, 0.35, 0.40, 0.45, 0.50]
+FLOORS = [None, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
 
 
 def load(split):
@@ -50,12 +51,12 @@ def load(split):
     return report["accept_threshold"], rows
 
 
-def score(accept, rows, gate):
+def score(accept, rows, gate, floor=None):
     units = []
     for q, truth, header, items, frames, seen in rows:
         visible = [i for i, f in enumerate(frames) if f.runs]
         kept = search.verify(
-            visible, seen, accept, q["match_frame"], stretch_gate=gate
+            visible, seen, accept, q["match_frame"], stretch_gate=gate, anchor_floor=floor
         )
         checked = [
             it
@@ -71,7 +72,20 @@ def score(accept, rows, gate):
     return aggregate(units)["segments"]["all"]["micro"]["thresholds"]["0.5"]
 
 
+def main_floor(split, gate):
+    """Try the anchor floor with the stretch gate fixed at `gate`."""
+    accept, rows = load(split)
+    table = []
+    for floor in ([float(sys.argv[4])] if len(sys.argv) > 4 else FLOORS):
+        m = score(accept, rows, gate, floor)
+        table.append({"floor": floor, **{k: round(m[k], 3) for k in ("precision", "recall", "f1", "wrong_subject_rate")}})
+        print(table[-1], flush=True)
+    (OUT / f"recheck_floor_{split}.json").write_text(json.dumps({"queries": len(rows), "gate": gate, "table": table}, indent=1))
+
+
 def main():
+    if len(sys.argv) > 3 and sys.argv[2] == "floor":
+        return main_floor(sys.argv[1], float(sys.argv[3]))
     split = sys.argv[1]
     accept, rows = load(split)
     gates = [float(sys.argv[2])] if len(sys.argv) > 2 else GATES
