@@ -384,19 +384,20 @@ def follow(segmenter, sequence_path, name, frame, body, face):
     return video, path
 
 
-def track_matches(checkpoint, limit=8):
+def track_matches(checkpoint, limit=8, split="evaluation"):
     """Follow a sample of the evaluation matches and score them end to end."""
     from retro import predictions
 
     report = json.loads((OUT / "recognition.json").read_text())
     records = {r["sequence"]: r for r in development()}
     truth = {s: dataset.load_ground_truth(r) for s, r in records.items()}
+    report_name = "end_to_end.json" if split == "evaluation" else f"end_to_end_{split}.json"
     segmenter = Segmenter(checkpoint)
     units, rows = [], []
     matched = [
         q
         for q in report["queries"]
-        if q["outcome"] == "matched" and q["split"] == "evaluation"
+        if q["outcome"] == "matched" and q["split"] == split
     ]
     # A seeded sample, so wrong and right matches are taken as they come.
     matched.sort(
@@ -445,10 +446,9 @@ def track_matches(checkpoint, limit=8):
                 "predictions": path.name,
             }
         )
-        if q["split"] == "evaluation":
-            units.append(unit)
+        units.append(unit)
         print(json.dumps(rows[-1]), flush=True)
-        (OUT / "end_to_end.json").write_text(
+        (OUT / report_name).write_text(
             json.dumps({"scope": SCOPE, "queries": rows}, indent=1)
         )
     result = {
@@ -457,7 +457,11 @@ def track_matches(checkpoint, limit=8):
         "queries": rows,
         "evaluation_matches_aggregate": aggregate(units) if units else None,
     }
-    (OUT / "end_to_end.json").write_text(json.dumps(result, indent=1))
+    (OUT / report_name).write_text(json.dumps(result, indent=1))
+
+
+# Chosen on the calibration matches (scripts/tune_recheck.py), then frozen.
+STRETCH_GATE = 0.30
 
 
 def recheck(path, faces, reference, accept, match_frame, height, width):
@@ -475,7 +479,9 @@ def recheck(path, faces, reference, accept, match_frame, height, width):
     )
     seen = evidence_for(frames, faces, reference, height)
     visible = [i for i, f in enumerate(frames) if f.runs]
-    kept = search.verify(visible, seen, accept, match_frame)
+    kept = search.verify(
+        visible, seen, accept, match_frame, stretch_gate=STRETCH_GATE
+    )
     checked = [
         item
         if item["status"] != "visible_prediction" or i in kept
@@ -556,6 +562,7 @@ def main():
     parser.add_argument("--name", default="query")
     parser.add_argument("--result")
     parser.add_argument("--limit", type=int, default=8)
+    parser.add_argument("--split", default="evaluation")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if args.command == "index":
@@ -569,7 +576,7 @@ def main():
     elif args.command == "evaluate":
         evaluate()
     elif args.command == "track":
-        track_matches(args.checkpoint, args.limit)
+        track_matches(args.checkpoint, args.limit, args.split)
     else:
         query(args.portrait, args.video, args.checkpoint, args.name, args.result)
 

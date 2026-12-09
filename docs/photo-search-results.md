@@ -75,3 +75,27 @@ python scripts/photo_search.py index | evaluate | track
 python scripts/association_test.py
 python scripts/verify_tracks.py
 ```
+
+## Tightening the re-check (stretch gate)
+
+A manual look at one result (character 144_2000, whole video) found 3 of 4 reported appearances on other characters. Two were stretches kept by a few chance face hits just below the threshold; one was a look-alike face (similarity 0.42 to 0.51 against 0.44 to 0.62 for the right person). The re-check now also drops a tracked stretch, apart from the one holding the match, unless the median face similarity inside it reaches a gate.
+
+The gate was chosen on 12 **calibration** matches (a seeded sample of 31, tracked separately from the 29 held back), then frozen at 0.30 and scored once on the 29 held-back matches.
+
+| Gate | Precision | Recall | F1 | Wrong-subject rate |
+|---|---:|---:|---:|---:|
+| none (earlier rule) | 0.535 | 0.195 | 0.286 | 0.048 |
+| 0.30 (chosen) | 0.555 | 0.195 | 0.289 | 0.049 |
+| 0.35 | 0.566 | 0.191 | 0.286 | 0.051 |
+| 0.40 | 0.563 | 0.176 | 0.268 | 0.039 |
+| 0.45 | 0.553 | 0.169 | 0.259 | 0.040 |
+| 0.50 | 0.553 | 0.169 | 0.259 | 0.040 |
+
+Held-back result with the frozen gate of 0.30:
+
+| | Precision | Recall | F1 | Wrong-subject rate |
+|---|---:|---:|---:|---:|
+| Earlier re-check | 0.362 | 0.171 | 0.232 | 0.306 |
+| With the gate | 0.432 | 0.169 | 0.243 | 0.209 |
+
+The gain is modest: on the 12 calibration matches the differences between gates are within noise (the sample is small), so the choice of 0.30 is weakly supported. The calibration matches are mostly clean already (wrong-subject 5%), while the held-back set still has 21% wrong-subject frames, which are look-alike faces and wrong initial matches that a similarity gate cannot fix.

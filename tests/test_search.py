@@ -58,6 +58,17 @@ def test_verify_drops_the_stretch_where_another_face_appears():
     assert not {70, 90, 99} & kept
 
 
+def test_stretch_gate_drops_a_stretch_kept_by_a_chance_hit():
+    visible = [*range(0, 40), *range(100, 140)]
+    # the second stretch has one lucky 0.4 among faces that do not match
+    evidence = {5: 0.8, 110: 0.4, 115: 0.2, 120: 0.25, 125: 0.2, 130: 0.3}
+    plain = search.verify(visible, evidence, 0.35, match_frame=5)
+    gated = search.verify(visible, evidence, 0.35, match_frame=5, stretch_gate=0.35)
+    assert 110 in plain
+    assert not set(range(100, 140)) & gated
+    assert set(range(0, 40)) <= gated
+
+
 def test_verify_keeps_only_the_match_stretch_without_faces():
     visible = [*range(0, 10), *range(50, 60)]
     assert search.verify(visible, {}, 0.35, match_frame=3) == set(range(10))
