@@ -411,14 +411,16 @@ def track_matches(checkpoint, limit=8):
         character = int(q["character"].split("_")[1])
         name = f"q_{q['character']}_in_{sequence}"
         started = time.time()
-        _, path = follow(
-            segmenter,
-            video_path(sequence),
-            name,
-            q["match_frame"],
-            q["estimated_body_box"],
-            q["face_box"],
-        )
+        path = OUT / "tracks" / f"{name}.jsonl"
+        if not path.exists():  # a finished track is not repeated
+            _, path = follow(
+                segmenter,
+                video_path(sequence),
+                name,
+                q["match_frame"],
+                q["estimated_body_box"],
+                q["face_box"],
+            )
         head, items = predictions.read(path)
         frames = predictions.validate(
             head, items, expected={}, frame_count=len(items), height=H, width=W
@@ -496,6 +498,7 @@ def main():
     parser.add_argument("--portrait")
     parser.add_argument("--video")
     parser.add_argument("--name", default="query")
+    parser.add_argument("--limit", type=int, default=8)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if args.command == "index":
@@ -509,7 +512,7 @@ def main():
     elif args.command == "evaluate":
         evaluate()
     elif args.command == "track":
-        track_matches(args.checkpoint)
+        track_matches(args.checkpoint, args.limit)
     else:
         query(args.portrait, args.video, args.checkpoint, args.name)
 
