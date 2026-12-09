@@ -24,6 +24,16 @@ Phase 2 added decoding, timestamps, a prediction format and an evaluator. None o
 
 **Phase 3 (9 December 2026):** SAM 2.1 ran from hand-marked boxes (taken from ground truth). Its figures measure segmentation of a chosen subject only. CR-01 to CR-03 are unchanged and **unmet**.
 
+**Photo-search prototype (9 December 2026, `photo-search-results.md`).** A reference portrait now automatically selects a character, links the face to a body without renderer data, and tracks it, **only for computer-generated characters in two development videos, with portraits cropped from the same recording**, and with low accuracy (19 of 36 correct identifications; end-to-end F1 0.37 on 8 sampled matches).
+
+| ID | State after the prototype |
+|---|---|
+| CR-01 | Demonstrated for synthetic portraits only; **unmet** for external photographs of people |
+| CR-02 | Demonstrated with an inconclusive outcome on synthetic faces; **unmet** and unvalidated on real footage |
+| CR-03 | Geometric face-to-body estimate plus tracking, on synthetic video; **unmet** for real footage |
+
+The owner has directed that automatic recognition is compulsory; manual selection is not offered as a substitute.
+
 ## What a demonstration may claim
 
 - "Given a subject marked by hand in one frame, the system follows that subject backward and forward and reports masks and timestamps, with these measured errors."
