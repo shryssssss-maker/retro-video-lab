@@ -64,6 +64,17 @@ def body_box(face_box, width, height):
     ]
 
 
+def body_points(face_box, height):
+    """A point on the face and one on the chest, to go with body_box.
+
+    Box plus these two points was chosen on calibration characters
+    (scripts/association_test.py).
+    """
+    x, y, w, h = face_box
+    centre = x + w / 2
+    return [[centre, y + h / 2], [centre, min(height - 1, y + 2.0 * h)]]
+
+
 def overlaps(a, b):
     """Intersection over union of two [x, y, w, h] boxes."""
     ax, ay, aw, ah = a

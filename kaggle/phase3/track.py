@@ -66,7 +66,9 @@ class Sam2Tracker:
 
         self.module.load_video_frames = load_video_frames
 
-    def track(self, box, k, precision, max_forward=None, max_backward=None):
+    def track(
+        self, box, k, precision, max_forward=None, max_backward=None, points=None
+    ):
         """Yield (frame, mask, scores are finite): from k forward, then backward."""
         torch = self.torch
         cast = (
@@ -78,8 +80,12 @@ class Sam2Tracker:
             state = self.predictor.init_state(
                 video_path="frame-store", offload_video_to_cpu=True
             )
+            extra = {}
+            if points:  # positive points, in addition to the box
+                extra["points"] = np.array(points, np.float32)
+                extra["labels"] = np.ones(len(points), np.int32)
             self.predictor.add_new_points_or_box(
-                state, frame_idx=k, obj_id=1, box=np.array(box, np.float32)
+                state, frame_idx=k, obj_id=1, box=np.array(box, np.float32), **extra
             )
             for reverse, limit in ((False, max_forward), (True, max_backward)):
                 for index, _, logits in self.predictor.propagate_in_video(

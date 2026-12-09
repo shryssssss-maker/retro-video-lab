@@ -351,6 +351,7 @@ class Segmenter:
         self.precision = precision
         self.revision = f"sam2 2b90b9f5; {precision}; local"
         self.store = None
+        self.points = None  # set per job from the matched face
 
     def track(self, job, video):
         from sam2_frames import FrameStore
@@ -363,15 +364,19 @@ class Segmenter:
             self.model.use_frames(frames)
         x, y, w, h = job.box
         for index, mask, _ in self.model.track(
-            [x, y, x + w, y + h], job.reference_frame, self.precision
+            [x, y, x + w, y + h],
+            job.reference_frame,
+            self.precision,
+            points=self.points,
         ):
             yield index, self.track_module.mask_runs(mask)
 
 
-def follow(segmenter, sequence_path, name, frame, body):
+def follow(segmenter, sequence_path, name, frame, body, face):
     from retro import export, pipeline
 
     video = export.probe(sequence_path)
+    segmenter.points = search.body_points(face, video.height)
     job = pipeline.Job(name, frame, tuple(body))
     path = pipeline.run(
         job, video, segmenter, OUT / "tracks", source="automatic_face_match"
@@ -412,6 +417,7 @@ def track_matches(checkpoint, limit=8):
             name,
             q["match_frame"],
             q["estimated_body_box"],
+            q["face_box"],
         )
         head, items = predictions.read(path)
         frames = predictions.validate(
@@ -475,7 +481,9 @@ def query(portrait, video_file, checkpoint, out_name):
     info = export.probe(video_file)
     body = search.body_box(decision.box, info.width, info.height)
     segmenter = Segmenter(checkpoint)
-    _, path = follow(segmenter, video_file, out_name, decision.frame, body)
+    _, path = follow(
+        segmenter, video_file, out_name, decision.frame, body, decision.box
+    )
     export.export(video_file, path, OUT / "export" / out_name)
     print(f"annotated video and clips: {OUT / 'export' / out_name}")
 
