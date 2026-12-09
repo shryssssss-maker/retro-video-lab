@@ -1,5 +1,7 @@
 """Photo-search decisions on hand-made embeddings."""
 
+import pytest
+
 from retro import search
 
 ALICE, BOB = search.unit((1, 0, 0)), search.unit((0, 1, 0))
@@ -13,6 +15,12 @@ def two_people():
     return [face(f, 10 + f, (1, 0.1, 0)) for f in range(5)] + [
         face(f, 200 + f, (0.1, 1, 0)) for f in range(5)
     ]
+
+
+def test_unit_accepts_a_generator_and_bad_embeddings_are_refused():
+    assert search.unit(float(v) for v in (3, 4)) == (0.6, 0.8)
+    with pytest.raises(ValueError):
+        search.similarity((), ())
 
 
 def test_the_reference_decides_who_is_chosen():

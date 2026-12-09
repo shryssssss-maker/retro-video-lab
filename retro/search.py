@@ -31,6 +31,7 @@ class Decision:
 
 
 def unit(vector):
+    vector = tuple(vector)  # it is read twice, and may be a generator
     length = math.sqrt(sum(v * v for v in vector))
     if not length:
         raise ValueError("empty embedding")
@@ -38,6 +39,8 @@ def unit(vector):
 
 
 def similarity(a, b):
+    if not a or len(a) != len(b):
+        raise ValueError("embeddings are empty or differ in size")
     return sum(x * y for x, y in zip(a, b))
 
 
