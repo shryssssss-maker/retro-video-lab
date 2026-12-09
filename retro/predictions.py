@@ -17,7 +17,10 @@ STATUSES = (
     "uncertain",
     "not_processed",
 )
-TARGET_SOURCES = ("manual_prompt",)  # automatic recognition is not built
+TARGET_SOURCES = (
+    "manual_prompt",  # an operator (or a ground-truth box standing in) marked it
+    "automatic_face_match",  # retro.search chose it from a reference portrait
+)
 HEADER_KEYS = {
     "format",
     "sequence",

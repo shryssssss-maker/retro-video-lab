@@ -100,7 +100,7 @@ def validate_job(job, video):
         )
 
 
-def header(job, video, producer):
+def header(job, video, producer, source="manual_prompt"):
     """The prediction header. With no frozen manifest, manifest_sha256 is the
     hash of the job description and its video, so such a file can never pass for
     a result on the evaluation manifest."""
@@ -118,7 +118,7 @@ def header(job, video, producer):
         "manifest_sha256": hashlib.sha256(described.encode()).hexdigest(),
         "video": video.identity,
         "time_base": [base.numerator, base.denominator],
-        "target_source": "manual_prompt",
+        "target_source": source,
         "producer": producer,
     }
 
@@ -128,7 +128,7 @@ def _check_frame(index, video):
         raise JobError(f"the tracker reported frame {index!r}, not in the video")
 
 
-def finish(job, video, journal_path, producer, path):
+def finish(job, video, journal_path, producer, path, source="manual_prompt"):
     """Turn a journal (from here or from a remote machine) into a prediction file."""
     validate_job(job, video)
     if set(producer) != {"name", "revision"} or not all(
@@ -140,14 +140,14 @@ def finish(job, video, journal_path, producer, path):
     entries = journal.read(journal_path)
     for index in entries:
         _check_frame(index, video)
-    head = header(job, video, producer)
+    head = header(job, video, producer, source)
     records = journal.records(video.times, entries)
     _validate(head, records, video)
     predictions.write(path, head, records)
     return Path(path)
 
 
-def run(job, video, tracker, folder):
+def run(job, video, tracker, folder, source="manual_prompt"):
     """Track, journalling each frame as it arrives, then write the predictions.
 
     If the tracker fails, the journal stays; finish() can still be called on it.
@@ -167,7 +167,8 @@ def run(job, video, tracker, folder):
             file.write(json.dumps(item, separators=(",", ":")) + "\n")
             file.flush()
     producer = {"name": tracker.name, "revision": tracker.revision}
-    return finish(job, video, journal_path, producer, folder / f"{job.job_id}.jsonl")
+    path = folder / f"{job.job_id}.jsonl"
+    return finish(job, video, journal_path, producer, path, source)
 
 
 def _validate(head, records, video):
