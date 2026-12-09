@@ -11,11 +11,16 @@
  #out{margin-top:1.5rem}.bad{color:#a00}
 </style>
 <h1>Find a person in a video</h1>
-<p class="note">Prototype for <b>computer-generated characters only</b>. It is not validated on real people or real footage. Portraits taken from the same recording as the video make the test easier than a real search.</p>
 <form id="f">
  <label>Portrait</label><input type="file" name="portrait" accept="image/*" required>
  <label>Video: choose a sample</label><select name="sample" id="samples"></select>
  <label>or upload a video</label><input type="file" name="video" accept="video/*">
+ <label>How to follow the person</label>
+ <select name="mode">
+  <option value="follow">Follow from start to end (no re-checking)</option>
+  <option value="clothes">Follow, and drop frames where the clothing colours change</option>
+  <option value="faces">Follow, and re-check the face along the way</option>
+ </select>
  <br><button>Search</button>
 </form>
 <div id="out"></div>
@@ -37,8 +42,7 @@ async function poll(id){
  const r=j.result;
  if(r.outcome!=='matched'){out.innerHTML='<h2>Inconclusive</h2><p>No face in the video is a convincing match for this portrait.</p><p>'+r.reason+'</p>';return}
  out.innerHTML=`<h2>Match found</h2>
-  <p>Face similarity ${r.similarity.toFixed(2)}. The system checked the face along the way and kept
-  ${r.frames_kept_after_check} of ${r.frames_followed} followed frames. Times below are inferred by the
+  <p>Face similarity ${r.similarity.toFixed(2)}. ${r.mode==='follow'?`The person was followed from start to end (${r.frames_followed} frames).`:`The check kept ${r.frames_kept_after_check} of ${r.frames_followed} followed frames.`} Times below are inferred by the
   tracker, not read from the scene.</p>
   <video controls src="${j.video}"></video>
   <h3>Appearances</h3>

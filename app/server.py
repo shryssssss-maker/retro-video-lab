@@ -59,6 +59,7 @@ async def start(
     portrait: UploadFile = File(...),
     video: UploadFile | None = File(None),
     sample: str = Form(""),
+    mode: str = Form("follow"),
 ):
     job = uuid.uuid4().hex[:10]
     folder = JOBS / job
@@ -85,6 +86,7 @@ async def start(
             "--video", str(source),
             "--name", job,
             "--result", str(folder / "result.json"),
+            "--mode", mode if mode in ("follow", "clothes", "faces") else "follow",
         ],
         stdout=log,
         stderr=subprocess.STDOUT,
