@@ -7,6 +7,7 @@ extra packages. Output: artifacts/motsynth_PRECISION/ (Phase 3's is untouched).
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,8 +26,14 @@ def main():
     precision = sys.argv[1]
     out = ROOT / "artifacts" / f"motsynth_{precision}"
     manifest, _ = dataset.load_manifest()
+    only = sys.argv[2:]
+    scratch = os.environ.get("FRAME_FILE")
     for record in manifest["splits"]["development"]:
         sequence = record["sequence"]
+        if only and sequence not in only:
+            continue
+        if scratch:  # Windows keeps the previous video's file open
+            os.environ["FRAME_FILE"] = f"{scratch}.{sequence}"
         track.run_job(
             {
                 "name": sequence,

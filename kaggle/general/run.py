@@ -204,7 +204,7 @@ class Session:
         }
         path = self.work / f"job_{arm}.json"
         path.write_text(json.dumps(job))
-        env = {}
+        env = {"PRECISION": self.config.get("precision", "float16")}
         if repo:
             env["PYTHONPATH"] = str(repo / getattr(adapter, "PYTHONPATH", ""))
         return self.process(

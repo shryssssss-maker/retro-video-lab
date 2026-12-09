@@ -1,6 +1,7 @@
 {
   "part": "development",
-  "sets": ["davis", "lvos"],
-  "lanes": [["sam2_large"], ["sam2_bplus"]],
-  "limit": 4500
+  "sets": ["lvos"],
+  "lanes": [["sam2_bplus"], ["sam2long"]],
+  "precision": "bfloat16",
+  "limit": 5700
 }
