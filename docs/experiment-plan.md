@@ -42,6 +42,13 @@ Owner approval: 9 December, all five arms, 10 hours. Not changed after seeing sc
 
 Selection: arms are ranked on development by mean J&F gain over `sam2_bplus`, averaged per video. The held-out set is run for the baseline and the two highest-ranked arms, whatever their size of gain.
 
+## Changes during execution (9 December)
+
+- **Precision is now `bfloat16`, not `float16`**, for the main comparison. On a synthetic occlusion clip, `float16` and `float32` never re-found the object while `bfloat16`, which Meta's script uses, did. Decided before any arm-against-arm result.
+- **Main runs moved to the owner's RTX 4050** (owner approved), because a T4 is slow at `bfloat16`. DAVIS arms run there; long videos need a downloaded copy.
+- **Correctness gate passed:** on the 36 DAVIS objects, our driver scored J&F 88.18 against 88.17 for Meta's script; mean mask IoU 0.9966; largest per-object difference 0.65.
+- DAVIS on Kaggle comes from a third-party mirror, accepted only when every file matches the official archive's size and CRC-32.
+
 ## Method
 
 - Prompt: the first-frame mask. Forward tracking only, the one protocol all arms support.
