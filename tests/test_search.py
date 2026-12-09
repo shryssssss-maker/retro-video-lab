@@ -50,6 +50,19 @@ def test_a_single_flicker_or_missing_reference_is_inconclusive():
     assert search.search(None, two_people(), 0.5).outcome == "inconclusive"
 
 
+def test_verify_drops_the_stretch_where_another_face_appears():
+    visible = range(0, 100)
+    evidence = {5: 0.8, 10: 0.7, 70: 0.1, 90: 0.05}
+    kept = search.verify(visible, evidence, accept=0.35, match_frame=5)
+    assert {0, 5, 30} <= kept
+    assert not {70, 90, 99} & kept
+
+
+def test_verify_keeps_only_the_match_stretch_without_faces():
+    visible = [*range(0, 10), *range(50, 60)]
+    assert search.verify(visible, {}, 0.35, match_frame=3) == set(range(10))
+
+
 def test_chains_follow_motion_and_split_distant_faces():
     groups = search.chains(two_people())
     assert sorted(len(g) for g in groups) == [5, 5]

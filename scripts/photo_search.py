@@ -222,6 +222,12 @@ def evaluate():
         )
         return {"all": faces[sequence], "search": kept}
 
+    (OUT / "references.json").write_text(
+        json.dumps(
+            {f"{k[0]}_{k[1]}": v for k, v in portraits.items() if v is not None}
+        )
+    )
+
     trials = []
     for key in calibration:
         if portraits[key] is None:

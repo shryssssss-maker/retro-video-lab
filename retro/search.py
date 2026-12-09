@@ -97,6 +97,37 @@ def chains(faces, max_gap=10, min_overlap=0.3):
     return out
 
 
+def verify(visible, evidence, accept, match_frame, window=20):
+    """Which tracked frames still show the matched person?
+
+    visible: frames that have a mask. evidence: {frame: best similarity of a
+    face lying inside the mask there}. A tracker can drift onto someone else, so
+    within each unbroken stretch a frame is kept if a matching face is within
+    `window` frames; dropped if only non-matching faces are; and with no face
+    nearby it takes the verdict of the nearest face in the stretch. A stretch
+    with no face at all is kept only if it contains the match itself.
+    """
+    stretches = []
+    for frame in sorted(visible):
+        if stretches and frame == stretches[-1][-1] + 1:
+            stretches[-1].append(frame)
+        else:
+            stretches.append([frame])
+    kept = set()
+    for stretch in stretches:
+        seen = [f for f in stretch if f in evidence]
+        if not seen:
+            if match_frame in stretch:
+                kept.update(stretch)
+            continue
+        for frame in stretch:
+            near = [f for f in seen if abs(f - frame) <= window]
+            near = near or [min(seen, key=lambda f: abs(f - frame))]
+            if any(evidence[f] >= accept for f in near):
+                kept.add(frame)
+    return kept
+
+
 def search(reference, faces, accept, margin=0.05, top=3, min_support=2):
     """Match a reference embedding against the faces found in a video.
 
